@@ -14,16 +14,61 @@ import type { mediaEmits, MediaEventName } from './events'
 import type { CommonMediaProps, VideoMediaProps } from './props'
 import type { PlayerMedia } from './types'
 
+/**
+ * Inputs shared by the native media wrappers and custom adapters.
+ */
 interface MediaElementOptions {
+  /**
+   * Native media or registered adapter tag to render.
+   */
   tag: string
+  /**
+   * Reactive media props, with poster and inline playback settings for video.
+   */
   props: CommonMediaProps &
     Partial<Pick<VideoMediaProps, 'poster' | 'playsinline'>>
+  /**
+   * Vue context used to forward attributes and slots and expose the media element.
+   */
   context: Pick<SetupContext, 'attrs' | 'slots' | 'expose'>
+  /**
+   * Vue emitter for the original media events.
+   */
   emit: EmitFn<typeof mediaEmits>
+  /**
+   * Supplies adapter-specific VNode properties on each render.
+   * @default () => ({})
+   */
   extraProps?: () => Record<string, unknown>
+  /**
+   * Adapter cleanup hook called with the media element before Vue unmounts it.
+   */
   onUnmount?: (media: PlayerMedia) => void
 }
 
+/**
+ * Binds a media element to Vue props, forwards DOM events, and registers the active
+ * element with the nearest player root.
+ * @param options - Media tag, reactive props, Vue context, and any adapter hooks.
+ * @returns A render function that exposes the media element through the component ref.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { defineComponent } from 'vue'
+ * import { mediaEmits } from './events'
+ * import { videoMediaProps } from './props'
+ *
+ * const NativeVideo = defineComponent({
+ *   inheritAttrs: false,
+ *   props: videoMediaProps,
+ *   emits: mediaEmits,
+ *   setup(props, context) {
+ *     return useMediaElement({ tag: 'video', props, context, emit: context.emit })
+ *   },
+ * }) // Renders <video> and forwards its media events.
+ * ```
+ */
 export function useMediaElement({
   tag,
   props,
@@ -101,6 +146,7 @@ export function useMediaElement({
       const listeners = MEDIA_EVENTS.map(name => {
         const listener = (event: Event) => {
           if (name === 'loadedmetadata') {
+            // Apply requested settings to the media after the source is loaded.
             syncSettings(media)
           }
           emitMedia(name, event)

@@ -33,8 +33,17 @@ import { VolumeSlider } from '../../../ui/volume-slider'
 import { useVideoPlayerActions } from '../../useVideoPlayerActions'
 import { useVideoPlayerState } from '../../useVideoPlayerState'
 
+/**
+ * Normalized volume below which the legacy skin shows the low-volume icon.
+ */
 const LOW_VOLUME_THRESHOLD = 0.5
 
+/**
+ * Wraps a trusted upstream SVG icon for a control that supplies its own accessible
+ * name.
+ * @param svg - Static SVG markup from the upstream icon set.
+ * @returns A decorative icon hidden from assistive technology.
+ */
 function renderIcon(svg: string) {
   return h('span', {
     class: 'vjs-legacy__icon',
@@ -44,6 +53,11 @@ function renderIcon(svg: string) {
   })
 }
 
+/**
+ * Builds the shared slider structure for the legacy controls.
+ * @param buffer - Include a buffered-range indicator for the time slider. Defaults to `false`.
+ * @returns Track, optional buffer, fill, and thumb nodes in render order.
+ */
 function sliderParts(buffer = false) {
   return [
     h(SliderTrack),
@@ -54,7 +68,8 @@ function sliderParts(buffer = false) {
 }
 
 /**
- * Reuse upstream accessible controls; native select avoids popover dependencies.
+ * Pairs upstream accessible controls with a native playback-speed select to avoid
+ * popover dependencies in the legacy skin.
  */
 export const LegacyControls = defineComponent({
   name: 'LegacyControls',
@@ -76,6 +91,7 @@ export const LegacyControls = defineComponent({
     const rate = useVideoPlayerState(state => state.playbackRate)
     const rates = useVideoPlayerState(state => state.playbackRates)
     const options = computed(() => {
+      // Keep the native select in sync when an external action sets a custom rate.
       const values = [...new Set([...(rates.value ?? [1]), rate.value ?? 1])]
       // oxlint-disable-next-line unicorn/no-array-sort -- Chrome 90 has no toSorted; this array is newly allocated.
       return values.sort((a, b) => a - b)
@@ -89,6 +105,7 @@ export const LegacyControls = defineComponent({
     return () => [
       h(Hotkey, { keys: 'Space', action: 'togglePaused' }),
       h(Hotkey, { keys: 'k', action: 'togglePaused' }),
+      // Legacy arrow-key shortcuts seek in ten-second steps.
       h(Hotkey, { keys: 'ArrowRight', action: 'seekStep', value: 10 }),
       h(Hotkey, { keys: 'ArrowLeft', action: 'seekStep', value: -10 }),
       h(StatusAnnouncer, { class: 'vjs-legacy__sr-only' }),

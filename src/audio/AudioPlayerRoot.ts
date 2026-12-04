@@ -14,13 +14,27 @@ import type {
   AudioPlayerStore,
 } from './types'
 
+/**
+ * Media and lifecycle events plus volume, mute, and playback speed updates exposed by
+ * the audio root.
+ */
 export const audioPlayerEmits = createOnDemandPlayerEmits<AudioPlayerHandle>()
 
+/**
+ * Hosts the upstream audio player and provides its handle to descendant controls and
+ * composables.
+ */
 const component = defineComponent({
   name: 'AudioPlayerRoot',
   inheritAttrs: false,
   props: {
+    /**
+     * Content title passed to the player element as `content-title`.
+     */
     title: String as PropType<string | undefined>,
+    /**
+     * Poster image URL passed to the player element.
+     */
     poster: String as PropType<string | undefined>,
   },
   emits: audioPlayerEmits,

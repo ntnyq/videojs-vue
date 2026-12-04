@@ -28,6 +28,7 @@
 }
 
 .vjs-legacy__poster {
+  /* Let pointer input reach the media surface through the poster. */
   pointer-events: none;
 }
 
@@ -140,6 +141,7 @@
   height: 12px;
   border-radius: 50%;
   background: var(--vjs-legacy-foreground);
+  /* Center the thumb over the position reported by the slider. */
   transform: translateX(-50%);
 }
 

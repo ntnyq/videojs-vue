@@ -14,19 +14,61 @@ import type { PlaybackActions } from './actions'
 import { MEDIA_CONTEXT } from './context'
 import type { MediaSettingsStore } from './context'
 
+/**
+ * Hooks for forwarding shared lifecycle, media, and confirmed settings events to a
+ * player component.
+ */
 interface RootCallbacks {
+  /**
+   * Called when the root publishes an active upstream store.
+   */
   onReady: () => void
+  /**
+   * Forwards each event emitted by the currently bound media.
+   * @param name - Public media event name.
+   * @param event - Original DOM event.
+   */
   onMediaEvent: (name: MediaEventName, event: Event) => void
+  /**
+   * Reports a confirmed change in the media’s volume.
+   * @param volume - Linear volume from 0 to 1.
+   */
   onVolume: (volume: number) => void
+  /**
+   * Reports a confirmed change in the media’s mute state.
+   * @param muted - Whether audio output is muted.
+   */
   onMuted: (muted: boolean) => void
+  /**
+   * Reports a confirmed playback speed change for presets that support it.
+   * @param rate - Current speed as a multiplier of normal playback.
+   */
   onPlaybackRate?: (rate: number) => void
 }
 
 /**
- * Share lifecycle and media synchronization without registering either preset.
- * @param {(getStore: () => Store | null) => Actions} createActions - Binds the preset's commands to the active store.
- * @param {RootCallbacks} callbacks - Forward lifecycle, media, and confirmed setting events.
- * @returns {object} The root element ref and live player handle.
+ * Connects a Vue player root to its upstream store and keeps the exposed handle in sync
+ * with activation, deactivation, and media events.
+ * @template Store - Store supplied by the active upstream preset.
+ * @template Element - Custom element that owns the store and exposes its first update.
+ * @template Actions - Commands exposed by the Vue player handle.
+ * @param createActions - Builds commands that read the current store on every call.
+ * @param callbacks - Receives lifecycle, media, and confirmed settings events.
+ * @returns A root element ref and a handle that reflects the current activation.
+ *
+ * @example
+ *
+ * ```typescript
+ * const { element, handle } = usePlayerRoot<
+ *   VideoPlayerStore, VideoPlayerElement, VideoPlayerActions
+ * >(createVideoPlayerActions, {
+ *   onReady: () => console.log(handle.store),
+ *   onMediaEvent: () => {},
+ *   onVolume: () => {},
+ *   onMuted: () => {},
+ * })
+ * return () => h('video-player', { ref: element }) // Publishes the store after mount.
+ * ```
  */
 export function usePlayerRoot<
   Store extends PlaybackActions & MediaSettingsStore,
@@ -124,6 +166,7 @@ export function usePlayerRoot<
       return
     }
     await current.updateComplete
+    // A newer activation or deactivation can supersede this pending update.
     if (!isActive || token !== activation || element.value !== current) {
       return
     }

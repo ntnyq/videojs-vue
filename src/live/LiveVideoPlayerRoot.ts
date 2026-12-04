@@ -14,13 +14,27 @@ import type {
   LiveVideoPlayerStore,
 } from './types'
 
+/**
+ * Media and lifecycle events plus volume and mute updates exposed by the live video
+ * root.
+ */
 export const liveVideoPlayerEmits = createPlaybackEmits<LiveVideoPlayerHandle>()
 
+/**
+ * Hosts the upstream live video player and provides its handle to descendant controls
+ * and composables.
+ */
 const component = defineComponent({
   name: 'LiveVideoPlayerRoot',
   inheritAttrs: false,
   props: {
+    /**
+     * Content title passed to the player element as `content-title`.
+     */
     title: String as PropType<string | undefined>,
+    /**
+     * Poster image URL passed to the player element.
+     */
     poster: String as PropType<string | undefined>,
   },
   emits: liveVideoPlayerEmits,

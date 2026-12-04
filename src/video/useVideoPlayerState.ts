@@ -4,11 +4,22 @@ import { useVideoPlayerTarget } from './context'
 import type { VideoPlayerState, VideoPlayerTarget } from './types'
 
 /**
- * @param {(state: VideoPlayerState) => Selected} selector - Selects a value from the immutable upstream snapshot.
- * @param {VideoPlayerTarget} target - Explicit player ref/getter, or injected context when omitted.
- * @returns {ComputedRef<Selected | undefined>} A readonly selection, undefined while unavailable.
- * Subscribe to a selection of the upstream snapshot. Unready targets yield undefined.
- * Object selections should preserve identity when their selected fields are unchanged.
+ * Subscribes to a selection from the upstream on-demand video snapshot. Object
+ * selections should preserve their identity while the selected fields are unchanged.
+ * @template Selected - Value returned by the selector.
+ * @param selector - Reads from the latest immutable playback snapshot.
+ * @param target - Player handle, ref, or getter. Omit it to inject the enclosing `VideoPlayerRoot`.
+ * @returns A readonly computed selection, or `undefined` while the player is unavailable.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { useVideoPlayerState } from 'videojs-vue'
+ *
+ * // During setup inside VideoPlayerRoot:
+ * const paused = useVideoPlayerState(state => state.paused)
+ * // paused.value tracks playback and is undefined until the store is ready.
+ * ```
  */
 export function useVideoPlayerState<Selected>(
   selector: (state: VideoPlayerState) => Selected,

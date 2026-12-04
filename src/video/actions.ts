@@ -5,9 +5,17 @@ import {
 import type { VideoPlayerActions, VideoPlayerStore } from './types'
 
 /**
- * Resolve on every call so actions cannot retain an unmounted player's store.
- * @param {() => VideoPlayerStore | null} getStore - Reads the currently active store.
- * @returns {VideoPlayerActions} Commands bound to the current player.
+ * Builds on-demand video playback commands that resolve the active store on each call,
+ * including after a player is remounted.
+ * @param getStore - Reads the active store or returns `null` when unavailable.
+ * @returns The playback and presentation commands for the current store.
+ *
+ * @example
+ *
+ * ```typescript
+ * const actions = createVideoPlayerActions(() => player.store)
+ * await actions.seek(30) // Seeks to 30 seconds on the active media timeline.
+ * ```
  */
 export function createVideoPlayerActions(
   getStore: () => VideoPlayerStore | null,

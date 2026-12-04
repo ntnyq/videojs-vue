@@ -3,6 +3,10 @@ import { mediaEmits } from './events'
 import { videoMediaProps } from './props'
 import { useMediaElement } from './useMediaElement'
 
+/**
+ * Renders a native video element, synchronizes playback settings, and forwards media
+ * events.
+ */
 export const Video = defineComponent({
   name: 'Video',
   inheritAttrs: false,

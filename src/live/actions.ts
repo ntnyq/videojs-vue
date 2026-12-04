@@ -2,9 +2,17 @@ import { createPlaybackActions, requirePlayerStore } from '../player/actions'
 import type { LiveVideoPlayerActions, LiveVideoPlayerStore } from './types'
 
 /**
- * Resolve live commands against the currently active store on every call.
- * @param {() => LiveVideoPlayerStore | null} getStore - Reads the active live store.
- * @returns {LiveVideoPlayerActions} Commands that resolve the active player.
+ * Builds live video playback commands that resolve the active store on each call,
+ * including after a player is remounted.
+ * @param getStore - Reads the active store or returns `null` when unavailable.
+ * @returns The playback and presentation commands for the current store.
+ *
+ * @example
+ *
+ * ```typescript
+ * const actions = createLiveVideoPlayerActions(() => player.store)
+ * await actions.play() // Starts the active live stream.
+ * ```
  */
 export function createLiveVideoPlayerActions(
   getStore: () => LiveVideoPlayerStore | null,

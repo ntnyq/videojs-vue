@@ -10,10 +10,22 @@ import type {
 } from './types'
 
 /**
- * Subscribe to a live snapshot selection; unavailable players yield undefined.
- * @param {(state: LiveVideoPlayerState) => Selected} selector - Selects from the immutable upstream live snapshot.
- * @param {LiveVideoPlayerTarget} target - Explicit player target, or injected live context when omitted.
- * @returns {ComputedRef<Selected | undefined>} A readonly selection, undefined while unavailable.
+ * Subscribes to a selection from the upstream live video snapshot. Object selections
+ * should preserve their identity while the selected fields are unchanged.
+ * @template Selected - Value returned by the selector.
+ * @param selector - Reads from the latest immutable playback snapshot.
+ * @param target - Player handle, ref, or getter. Omit it to inject the enclosing `LiveVideoPlayerRoot`.
+ * @returns A readonly computed selection, or `undefined` while the player is unavailable.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { useLiveVideoPlayerState } from 'videojs-vue/live'
+ *
+ * // During setup inside LiveVideoPlayerRoot:
+ * const paused = useLiveVideoPlayerState(state => state.paused)
+ * // paused.value tracks playback and is undefined until the store is ready.
+ * ```
  */
 export function useLiveVideoPlayerState<Selected>(
   selector: (state: LiveVideoPlayerState) => Selected,
@@ -28,9 +40,23 @@ export function useLiveVideoPlayerState<Selected>(
 }
 
 /**
- * Resolve the current live player on each call. Unready actions are never queued.
- * @param {LiveVideoPlayerTarget} target - Explicit player target, or injected live context when omitted.
- * @returns {LiveVideoPlayerActions} Playback commands bound to the current player.
+ * Resolves the active live video store on every call. Commands fail immediately if the
+ * player is unavailable.
+ * @param target - Player handle, ref, or getter. Omit it to inject the enclosing `LiveVideoPlayerRoot`.
+ * @returns Playback commands that preserve the upstream return values and rejection reasons.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { useLiveVideoPlayerActions } from 'videojs-vue/live'
+ *
+ * // During setup inside LiveVideoPlayerRoot:
+ * const actions = useLiveVideoPlayerActions()
+ * // Call from an event handler after the player emits ready.
+ * const play = async () => {
+ *   await actions.play() // Starts the active live stream.
+ * }
+ * ```
  */
 export function useLiveVideoPlayerActions(
   target?: LiveVideoPlayerTarget,

@@ -10,6 +10,11 @@ import {
 } from 'vue'
 import type { PropType } from 'vue'
 
+/**
+ * Flattens slot children into text for the translation fallback.
+ * @param value - A slot value, including nested arrays or Vue nodes.
+ * @returns Concatenated text and numbers, with comments and other values omitted.
+ */
 function getSlotText(value: unknown): string {
   if (typeof value === 'string' || typeof value === 'number') {
     return String(value)
@@ -30,6 +35,10 @@ export const MediaText = defineComponent({
   name: 'MediaText',
   inheritAttrs: false,
   props: {
+    /**
+     * Translation token resolved by the nearest `MediaI18n` provider.
+     * @default ''
+     */
     token: String as PropType<string | undefined>,
   },
   setup(props, { attrs, slots }) {

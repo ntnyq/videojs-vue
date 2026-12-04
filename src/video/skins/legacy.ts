@@ -4,7 +4,9 @@ import { useVideoPlayerState } from '../useVideoPlayerState'
 import { LegacyControls } from './legacy/LegacyControls'
 import { useLegacySize } from './legacy/useLegacySize'
 
-/** Light-DOM skin. Import videojs-vue/video/skins/legacy.css separately. */
+/**
+ * Light-DOM skin. Import videojs-vue/video/skins/legacy.css separately.
+ */
 export const LegacyVideoSkin = defineComponent({
   name: 'LegacyVideoSkin',
   inheritAttrs: false,

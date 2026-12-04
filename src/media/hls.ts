@@ -16,6 +16,10 @@ export const HlsVideo = defineComponent({
   inheritAttrs: false,
   props: {
     ...videoMediaProps,
+    /**
+     * Structured HLS source passed to the adapter as a DOM property. Omit it to use the
+     * `src` prop.
+     */
     source: Object as PropType<HlsSource>,
   },
   emits: mediaEmits,

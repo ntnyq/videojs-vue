@@ -6,10 +6,39 @@ import type {
 } from 'vue'
 import { preservePlayerTree } from '../player/preservePlayerTree'
 
+/**
+ * Converts camelCase property names to the kebab-case attribute names used in server
+ * rendering.
+ * @param property - Declared Vue prop name.
+ * @returns The corresponding HTML attribute name.
+ */
 function toAttributeName(property: string) {
   return property.replaceAll(/[A-Z]/gu, letter => `-${letter.toLowerCase()}`)
 }
 
+/**
+ * Wraps a registered custom element as a Vue component. On the client it writes
+ * declared props as DOM properties and restores element defaults when a prop is
+ * removed. Server rendering serializes strings, numbers, and true Boolean props as
+ * attributes.
+ * @template Props - Runtime Vue prop definitions for the element.
+ * @param name - Vue component name.
+ * @param tag - Registered custom element tag.
+ * @param props - Vue prop definitions forwarded to the element.
+ * @returns A component that forwards attributes and default-slot content.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { h } from 'vue'
+ * import 'videojs-vue/ui/seek-button'
+ *
+ * const SeekBack = createElementComponent('SeekBack', 'media-seek-button', {
+ *   seconds: Number,
+ * })
+ * const button = h(SeekBack, { seconds: -10 }) // Seeks back 10 seconds when activated.
+ * ```
+ */
 export function createElementComponent<
   Props extends ComponentObjectPropsOptions,
 >(name: string, tag: string, props: Props) {
@@ -25,6 +54,7 @@ export function createElementComponent<
       ) {
         for (const [key, next] of Object.entries(value)) {
           if (!Object.is(next, oldValue?.[key])) {
+            // Removing a Vue prop restores the element's original property.
             Reflect.set(
               element,
               key,

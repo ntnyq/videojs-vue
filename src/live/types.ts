@@ -26,10 +26,16 @@ export type LiveVideoPlayerActions = Pick<
   | 'exitPictureInPicture'
 >
 // Upstream 10.0.1's preset declaration loses the store type through its namespace.
+/**
+ * Upstream live video player element with its preset-specific store type restored.
+ */
 export type LiveVideoPlayerElement = Omit<
   UpstreamLiveVideoPlayerElement,
   'store'
 > & {
+  /**
+   * Store owned by the upstream live video element.
+   */
   readonly store: LiveVideoPlayerStore
 }
 
@@ -37,10 +43,23 @@ export type LiveVideoPlayerElement = Omit<
  * Getters return null while the live player is inactive or unmounted.
  */
 export interface LiveVideoPlayerHandle extends LiveVideoPlayerActions {
+  /**
+   * Root custom element, or `null` until the player is ready or while it is inactive.
+   */
   readonly element: LiveVideoPlayerElement | null
+  /**
+   * Active live video store, or `null` when the player is unavailable.
+   */
   readonly store: LiveVideoPlayerStore | null
+  /**
+   * Currently bound media element, or `null` when the player or media is unavailable.
+   */
   readonly media: PlayerMedia | null
 }
+/**
+ * Handle, Vue ref, or getter for selecting a live video player explicitly. A nullish
+ * value represents an unavailable player.
+ */
 export type LiveVideoPlayerTarget = MaybeRefOrGetter<
   LiveVideoPlayerHandle | null | undefined
 >

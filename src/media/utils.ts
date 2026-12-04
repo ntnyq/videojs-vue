@@ -1,24 +1,43 @@
 import type { PlayerMedia } from './types'
 
+/**
+ * Encoding options for capturing a frame from a native video element.
+ */
 export interface VideoFrameOptions {
   /**
-   * Requested encoding. Unsupported encodings fall back to PNG in the browser.
+   * Requested image format. The browser falls back to PNG if the requested format is
+   * unsupported.
+   * @default 'image/png'
    */
   type?: 'image/png' | 'image/jpeg' | 'image/webp'
   /**
-   * JPEG or WebP quality between 0 and 1. PNG ignores this option.
+   * JPEG or WebP quality from 0 to 1. The browser chooses the quality when omitted and
+   * ignores it for PNG.
    */
   quality?: number
 }
 
 /**
- * Capture the current native video frame at its intrinsic resolution.
- * Does not seek, pause, include controls/captions, or create an object URL.
- * Rejects for non-native media, unavailable frames, encoding failures, and
- * cross-origin canvas restrictions. Browser errors are preserved.
- * @param {PlayerMedia | null | undefined} media - The active player's native video.
- * @param {VideoFrameOptions} options - Browser image encoding options.
- * @returns {Promise<Blob>} Encoded frame; inspect its type for the actual encoding.
+ * Captures the current native video frame at its intrinsic resolution without seeking
+ * or pausing.
+ * The image contains only video pixels. Browser drawing and encoding errors are
+ * preserved.
+ * @param media - The active native video element with a decoded frame.
+ * @param options - Output format and compression quality.
+ * @returns The encoded image Blob. Its `type` reports the actual format.
+ * @throws If the media is not a native video element, no frame is available, quality is invalid, or the canvas cannot be drawn or encoded.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { captureVideoFrame } from 'videojs-vue/media/utils'
+ *
+ * const video = document.querySelector('video')
+ * if (video && video.readyState >= video.HAVE_CURRENT_DATA) {
+ *   const frame = await captureVideoFrame(video)
+ *   console.log(frame.type) // 'image/png'
+ * }
+ * ```
  */
 export async function captureVideoFrame(
   media: PlayerMedia | null | undefined,
@@ -30,6 +49,7 @@ export async function captureVideoFrame(
       '[videojs-vue] Frame capture requires a native video element.',
     )
   }
+  // HAVE_CURRENT_DATA (2) is the first state with a frame at the current position.
   if (media.readyState < 2 || media.videoWidth <= 0 || media.videoHeight <= 0) {
     throw new Error('[videojs-vue] No video frame is available yet.')
   }
@@ -63,18 +83,32 @@ export async function captureVideoFrame(
   })
 }
 
-// Give the browser time to consume the URL after the click, including on Safari.
+/**
+ * Time in milliseconds to give the browser, including Safari, to consume a
+ * generated object URL after a download click.
+ */
 const DOWNLOAD_URL_LIFETIME = 60_000
 
 /**
- * Request a browser download of a file URL or Blob from a user interaction.
- * URL strings are linked directly without fetching. Cross-origin URLs may open
- * in a new tab unless the server serves them as attachments. Fetch a Blob first
- * when CORS permits it and the filename/download behavior must be controlled.
- * Only URLs created here are revoked, after a short browser handoff period.
- * This requests a download; it cannot observe whether the browser saves the file.
- * @param {string | Blob} source - A file URL or already fetched/encoded bytes.
- * @param {string} filename - Suggested filename, including its extension.
+ * Requests a browser download from a user interaction. URL strings are linked
+ * directly, so cross-origin URLs may open in a new tab unless the server
+ * serves them as attachments. Pass a Blob when CORS allows fetching the file
+ * and the suggested filename matters. Completion is handled by the browser.
+ * @param source - An HTTP, HTTPS, or Blob URL, or the bytes to download as a Blob.
+ * @param filename - Suggested nonempty filename, including its extension.
+ * @throws If there is no browser document, the filename is empty, or the URL is invalid or unsupported.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { downloadMedia } from 'videojs-vue/media/utils'
+ *
+ * const button = document.querySelector<HTMLButtonElement>('#download')
+ * button?.addEventListener('click', () => {
+ *   const report = new Blob(['Playback complete'], { type: 'text/plain' })
+ *   downloadMedia(report, 'playback.txt') // Requests a download from the click handler.
+ * })
+ * ```
  */
 export function downloadMedia(source: string | Blob, filename: string): void {
   if (typeof document === 'undefined') {

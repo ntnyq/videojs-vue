@@ -2,10 +2,19 @@ import { cloneVNode, createVNode, Fragment, isVNode } from 'vue'
 import type { VNodeChild } from 'vue'
 
 /**
- * Assign native slots to rendered nodes while retaining keyed fragment groups.
- * @param {VNodeChild} node - Content returned by the Vue slot.
- * @param {string} slot - Native slot name assigned to each rendered child.
- * @returns {VNodeChild} Content with its fragment boundaries and keys preserved.
+ * Assigns a native slot to rendered nodes while preserving keyed Vue fragment groups.
+ * @param node - Content returned by a Vue slot.
+ * @param slot - Native slot name for each rendered element.
+ * @returns Content with its fragment boundaries and keys preserved.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { h } from 'vue'
+ *
+ * const poster = withSlot(h('img', { src: '/poster.jpg' }), 'poster')
+ * // The rendered image is assigned to the host’s 'poster' slot.
+ * ```
  */
 export function withSlot(node: VNodeChild, slot: string): VNodeChild {
   if (Array.isArray(node)) {

@@ -14,13 +14,27 @@ import type {
   VideoPlayerStore,
 } from './types'
 
+/**
+ * Media and lifecycle events plus volume, mute, and playback speed updates exposed by
+ * the on-demand video root.
+ */
 export const videoPlayerEmits = createOnDemandPlayerEmits<VideoPlayerHandle>()
 
+/**
+ * Hosts the upstream on-demand video player and provides its handle to descendant
+ * controls and composables.
+ */
 const component = defineComponent({
   name: 'VideoPlayerRoot',
   inheritAttrs: false,
   props: {
+    /**
+     * Content title passed to the player element as `content-title`.
+     */
     title: String as PropType<string | undefined>,
+    /**
+     * Poster image URL passed to the player element.
+     */
     poster: String as PropType<string | undefined>,
   },
   emits: videoPlayerEmits,

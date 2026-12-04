@@ -10,10 +10,22 @@ import type {
 } from './types'
 
 /**
- * Subscribe to an audio snapshot selection; unavailable players yield undefined.
- * @param {(state: AudioPlayerState) => Selected} selector - Selects from the immutable upstream audio snapshot.
- * @param {AudioPlayerTarget} target - Explicit player target, or injected audio context when omitted.
- * @returns {ComputedRef<Selected | undefined>} A readonly selection, undefined while unavailable.
+ * Subscribes to a selection from the upstream audio snapshot. Object selections should
+ * preserve their identity while the selected fields are unchanged.
+ * @template Selected - Value returned by the selector.
+ * @param selector - Reads from the latest immutable playback snapshot.
+ * @param target - Player handle, ref, or getter. Omit it to inject the enclosing `AudioPlayerRoot`.
+ * @returns A readonly computed selection, or `undefined` while the player is unavailable.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { useAudioPlayerState } from 'videojs-vue/audio'
+ *
+ * // During setup inside AudioPlayerRoot:
+ * const paused = useAudioPlayerState(state => state.paused)
+ * // paused.value tracks playback and is undefined until the store is ready.
+ * ```
  */
 export function useAudioPlayerState<Selected>(
   selector: (state: AudioPlayerState) => Selected,
@@ -24,9 +36,23 @@ export function useAudioPlayerState<Selected>(
 }
 
 /**
- * Resolve the current audio player on each call. Unready actions are never queued.
- * @param {AudioPlayerTarget} target - Explicit player target, or injected audio context when omitted.
- * @returns {AudioPlayerActions} Playback commands bound to the current player.
+ * Resolves the active audio store on every call. Commands fail immediately if the
+ * player is unavailable.
+ * @param target - Player handle, ref, or getter. Omit it to inject the enclosing `AudioPlayerRoot`.
+ * @returns Playback commands that preserve the upstream return values and rejection reasons.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { useAudioPlayerActions } from 'videojs-vue/audio'
+ *
+ * // During setup inside AudioPlayerRoot:
+ * const actions = useAudioPlayerActions()
+ * // Call from an event handler after the player emits ready.
+ * const speedUp = () => {
+ *   actions.setPlaybackRate(1.5) // Requests playback at one and a half times normal speed.
+ * }
+ * ```
  */
 export function useAudioPlayerActions(
   target?: AudioPlayerTarget,

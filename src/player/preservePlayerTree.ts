@@ -1,10 +1,24 @@
 import type { ObjectDirective } from 'vue'
 
+/**
+ * Upstream element that can report and explicitly release its resources.
+ */
 interface DestroyableElement extends Element {
+  /**
+   * Whether the upstream element has already released its resources.
+   */
   readonly destroyed: boolean
+  /**
+   * Permanently disposes of the element’s upstream resources.
+   */
   destroy: () => void
 }
 
+/**
+ * Checks whether an element exposes the upstream disposal contract.
+ * @param element - Element discovered in the light or shadow DOM.
+ * @returns Whether both the destroy method and the destroyed flag are available.
+ */
 function isDestroyable(element: Element): element is DestroyableElement {
   return (
     'destroy' in element &&
@@ -14,12 +28,23 @@ function isDestroyable(element: Element): element is DestroyableElement {
   )
 }
 
+/**
+ * Cleanup callback for each root managed by the Vue directive.
+ */
 const disposals = new WeakMap<Element, () => void>()
+/**
+ * Retention count per element, with its original `keep-alive` state recorded for
+ * restoration.
+ */
 const retentions = new WeakMap<
   DestroyableElement,
   { owners: number; hadKeepAlive: boolean }
 >()
 
+/**
+ * Keeps an upstream element alive while a Vue-managed root owns it.
+ * @param element - Element to retain across DOM disconnection.
+ */
 function retain(element: DestroyableElement) {
   const retained = retentions.get(element)
   if (retained) {
@@ -33,6 +58,11 @@ function retain(element: DestroyableElement) {
   element.setAttribute('keep-alive', '')
 }
 
+/**
+ * Releases one owner and disposes a disconnected element after its last owner releases
+ * it.
+ * @param element - Element previously retained by a managed root.
+ */
 function release(element: DestroyableElement) {
   const retained = retentions.get(element)
   if (!retained || --retained.owners > 0) {
@@ -56,6 +86,7 @@ export const preservePlayerTree: ObjectDirective<HTMLElement> = {
     // Nested Vue wrappers retain their own subtree while individually cached.
     const retained = new Set<DestroyableElement>()
     const observer = new MutationObserver(records => {
+      // Only element nodes (Node.ELEMENT_NODE, 1) can change the retained set.
       if (
         records.some(record =>
           [...record.addedNodes, ...record.removedNodes].some(

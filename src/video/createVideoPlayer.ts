@@ -13,12 +13,20 @@ import { VideoPlayerRoot, videoPlayerEmits } from './VideoPlayerRoot'
  */
 export type VideoMediaComponent = typeof Video
 
+/**
+ * Skin names supported by the on-demand video player factory.
+ */
 type VideoSkin = 'default' | 'neutral' | 'compat' | 'legacy'
 
+/**
+ * Inferred Vue component type before augmenting its instance with the on-demand video
+ * handle.
+ */
 type BaseVideoPlayer = ReturnType<typeof createBaseVideoPlayer>
 
 /**
- * Retains Vue's component options while exposing the player handle and bound skins on the instance.
+ * Retains Vue's component options while exposing the player handle and bound skins on
+ * the instance.
  */
 export type PlayerComponent<Skin extends VideoSkin> = Omit<
   BaseVideoPlayer,
@@ -29,6 +37,23 @@ export type PlayerComponent<Skin extends VideoSkin> = Omit<
       $props: { skin?: Skin }
     })
 
+/**
+ * Creates the on-demand video player component exposed by a preset entry point.
+ * @template Skin - Skin names provided by this entry point.
+ * @param componentName - Vue component name used for diagnostics and devtools.
+ * @param skins - Components indexed by their supported skin names.
+ * @param initialSkin - Skin selected by default and used for unknown runtime values.
+ * @returns A component whose `skin` prop is typed to the supplied skins.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { DefaultVideoSkin } from 'videojs-vue/video/skins/default'
+ *
+ * const Player = createVideoPlayer('DefaultVideoPlayer', { default: DefaultVideoSkin }, 'default')
+ * // Player accepts 'default' as its skin and exposes the playback handle through its ref.
+ * ```
+ */
 export function createVideoPlayer<Skin extends VideoSkin>(
   componentName: string,
   skins: Record<Skin, Component>,
@@ -42,6 +67,15 @@ export function createVideoPlayer<Skin extends VideoSkin>(
   return component as PlayerComponent<Skin>
 }
 
+/**
+ * Builds the Vue component that composes the on-demand video root, selected skin, and
+ * media component.
+ * @template Skin - Skin names provided by this entry point.
+ * @param componentName - Vue component name used for diagnostics and devtools.
+ * @param skins - Components indexed by their supported skin names.
+ * @param initialSkin - Skin selected by default and used for unknown runtime values.
+ * @returns The component with runtime prop and event forwarding.
+ */
 function createBaseVideoPlayer<Skin extends VideoSkin>(
   componentName: string,
   skins: Record<Skin, Component>,
@@ -52,11 +86,23 @@ function createBaseVideoPlayer<Skin extends VideoSkin>(
     inheritAttrs: false,
     props: {
       ...videoMediaProps,
+      /**
+       * Title forwarded to the player root for display by the skin.
+       */
       title: String,
+      /**
+       * Media component rendered inside the skin. The component must accept this
+       * player’s media props and forward its events.
+       * @default Video
+       */
       media: {
         type: Object as PropType<VideoMediaComponent>,
         default: (): VideoMediaComponent => Video,
       },
+      /**
+       * Name of a skin included by this entry point. The factory’s initial skin is used
+       * when omitted.
+       */
       skin: {
         type: String as PropType<VideoSkin>,
         default: initialSkin as VideoSkin,
