@@ -9,6 +9,7 @@ describe('audio server rendering', () => {
     'renders the %s skin without browser globals',
     async skin => {
       expect.hasAssertions()
+
       const html = await renderToString(
         createSSRApp(() =>
           h(AudioPlayer, {
@@ -19,6 +20,7 @@ describe('audio server rendering', () => {
           }),
         ),
       )
+
       expect(html).toContain(
         '<audio-player content-title="Episode" poster="/cover.jpg">',
       )

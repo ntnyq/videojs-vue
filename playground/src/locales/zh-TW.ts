@@ -38,7 +38,7 @@ export default {
   examples: {
     'ui-components': {
       title: 'UI 元件',
-      description: '逐一查看 44 個新增 UI 元件，體驗完整互動範例。',
+      description: '逐一查看 45 個新增 UI 元件，體驗完整互動範例。',
       hint: '依元件名搜尋或選擇分類，查看實際範例原始碼。關聯部件共用完整組合範例，參數變更和原始自訂事件仍可查看。',
     },
     'media-export': {

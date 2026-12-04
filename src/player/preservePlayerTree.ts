@@ -63,7 +63,6 @@ export const preservePlayerTree: ObjectDirective<HTMLElement> = {
           ),
         )
       ) {
-        // oxlint-disable-next-line no-use-before-define -- Mutation callbacks run after initialization.
         sync()
       }
     })

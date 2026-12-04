@@ -75,10 +75,10 @@ An explicit language also derives text direction. Pass `dir="ltr"`, `dir="rtl"`,
 
 ## Register translations once
 
-Built-in locale packs load on demand. To preload a pack or override some of its phrases, import its upstream registration entry before registering overrides. If importing upstream packs directly, declare `@videojs/html@10.3.0` in your application's dependencies:
+Built-in locale packs load on demand. To preload a pack or override some of its phrases, import its upstream registration entry before registering overrides. If importing upstream packs directly, declare `@videojs/html@10.7.1` in your application's dependencies:
 
 ```sh
-pnpm add @videojs/html@10.3.0
+pnpm add @videojs/html@10.7.1
 ```
 
 ```ts

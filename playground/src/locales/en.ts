@@ -37,7 +37,7 @@ const en = {
   examples: {
     'ui-components': {
       title: 'UI components',
-      description: 'Explore all 44 new UI bindings with interactive recipes.',
+      description: 'Explore all 45 new UI bindings with interactive recipes.',
       hint: 'Search by component name, choose a category, and view the exact recipe source. Related parts share a complete working composition; parameter changes and original custom events remain inspectable.',
     },
     'media-export': {

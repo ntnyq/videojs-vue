@@ -12,7 +12,7 @@ This guide assumes an existing Vue 3.5+ application with a build tool that suppo
 pnpm add videojs-vue vue
 ```
 
-`@videojs/html@10.3.0` is included as a dependency. Install the [optional HLS adapter](../examples/hls.md) only when you need it.
+`@videojs/html@10.7.1` is included as a dependency. Install the [optional HLS adapter](../examples/hls.md) only when you need it.
 
 ## Render a player
 

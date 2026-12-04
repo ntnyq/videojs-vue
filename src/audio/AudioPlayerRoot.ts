@@ -59,6 +59,5 @@ const component = defineComponent({
 /**
  * Vue component ref exposes the player handle alongside the standard instance.
  */
-export const AudioPlayerRoot = component as typeof component & {
-  new (): InstanceType<typeof component> & AudioPlayerHandle
-}
+export const AudioPlayerRoot = component as typeof component &
+  (new () => InstanceType<typeof component> & AudioPlayerHandle)

@@ -38,7 +38,7 @@ export default {
   examples: {
     'ui-components': {
       title: 'UI 컴포넌트',
-      description: '44개의 새 UI 컴포넌트를 대화형 예제로 살펴봅니다.',
+      description: '45개의 새 UI 컴포넌트를 대화형 예제로 살펴봅니다.',
       hint: '이름이나 분류로 검색하고 실제 소스를 확인하세요. 관련 부품은 완전한 구성 예제를 공유하며 매개변수와 원본 이벤트를 확인할 수 있습니다.',
     },
     'media-export': {

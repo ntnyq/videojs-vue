@@ -1,6 +1,5 @@
-/* oxlint-disable import/no-namespace -- Namespace imports verify runtime exports and public types across package entries. */
-import { readdir, readFile } from 'node:fs/promises'
 // @vitest-environment node
+import { readdir, readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import type {
@@ -37,7 +36,9 @@ const require = createRequire(import.meta.url)
 describe('published API names and paths', () => {
   it('aligns optional HLS peers and workspace consumers with the upstream requirement', () => {
     expect.hasAssertions()
+
     const required = upstreamPackage.peerDependencies['@videojs/hlsjs-video']
+
     expect(packageJson.peerDependencies['@videojs/hlsjs-video']).toBe(
       `^${required}`,
     )
@@ -62,10 +63,12 @@ describe('published API names and paths', () => {
     'docs/guide/troubleshooting.md',
   ])('documents a compatible HLS installation in %s', async file => {
     expect.hasAssertions()
+
     const text = await readFile(
       new URL(`../../${file}`, import.meta.url),
       'utf8',
     )
+
     expect(text).toContain(
       `@videojs/hlsjs-video@${upstreamPackage.peerDependencies['@videojs/hlsjs-video']}`,
     )
@@ -73,6 +76,7 @@ describe('published API names and paths', () => {
 
   it('covers every UI entry in the installed upstream version', async () => {
     expect.hasAssertions()
+
     const upstream = await readdir(
       path.dirname(require.resolve('@videojs/html/ui/play-button')),
     )
@@ -80,6 +84,7 @@ describe('published API names and paths', () => {
       .filter(file => file.endsWith('.js'))
       .map(file => `./ui/${file.slice(0, -3)}`)
       .toSorted()
+
     expect(
       Object.keys(packageJson.exports)
         .filter(entry => entry.startsWith('./ui/'))
@@ -94,10 +99,13 @@ describe('published API names and paths', () => {
     'shares the %s component between granular and aggregate entries',
     async entry => {
       expect.hasAssertions()
+
       const granular: Record<string, unknown> = await import(
         `videojs-vue/${entry}`
       )
+
       expect(Object.keys(granular)).toHaveLength(1)
+
       for (const [name, component] of Object.entries(granular)) {
         expect(ui).toHaveProperty(name, component)
       }
@@ -109,6 +117,7 @@ describe('published API names and paths', () => {
     expect(AggregateCaptionsRadioGroup).toBe(CaptionsRadioGroup)
     expect(AggregatePlaybackRateButton).toBe(PlaybackRateButton)
     expect(AggregatePlaybackRateRadioGroup).toBe(PlaybackRateRadioGroup)
+
     expectTypeOf<
       InstanceType<typeof PlaybackRateRadioGroup>['$props']['formatRate']
     >().toEqualTypeOf<((rate: number) => string) | undefined>()
@@ -122,6 +131,7 @@ describe('published API names and paths', () => {
     expect(() => downloadMedia('/video.mp4', 'video.mp4')).toThrow(
       'browser document',
     )
+
     expectTypeOf(captureVideoFrame).returns.toEqualTypeOf<Promise<Blob>>()
     expectTypeOf<VideoFrameOptions['quality']>().toEqualTypeOf<
       number | undefined
@@ -150,6 +160,7 @@ describe('published API names and paths', () => {
 
   it('preserves store, exposed handle, and ready event types', () => {
     expect.assertions(0)
+
     expectTypeOf<video.VideoPlayerStore>().toEqualTypeOf<UpstreamVideoPlayerStore>()
     expectTypeOf<live.LiveVideoPlayerStore>().toEqualTypeOf<UpstreamLiveVideoPlayerStore>()
     expectTypeOf<video.VideoPlayerHandle>().toEqualTypeOf<videoCore.VideoPlayerHandle>()
@@ -178,32 +189,38 @@ describe('published API names and paths', () => {
 
   it('does not export historical type aliases', () => {
     expect.assertions(0)
-    // @ts-expect-error Video types use the explicit VideoPlayer prefix.
-    expectTypeOf<video.PlayerHandle>()
-    // @ts-expect-error Video types use the explicit VideoPlayer prefix.
-    expectTypeOf<video.PlayerStore>()
-    // @ts-expect-error Video types use the explicit VideoPlayer prefix.
-    expectTypeOf<video.PlayerState>()
-    // @ts-expect-error Video types use the explicit VideoPlayer prefix.
-    expectTypeOf<video.PlayerActions>()
-    // @ts-expect-error Video types use the explicit VideoPlayer prefix.
-    expectTypeOf<video.PlayerElement>()
-    // @ts-expect-error Video types use the explicit VideoPlayer prefix.
-    expectTypeOf<video.PlayerTarget>()
-    // @ts-expect-error Video media props are explicitly named.
-    expectTypeOf<video.MediaProps>()
-    // @ts-expect-error Live types use the complete LiveVideoPlayer prefix.
-    expectTypeOf<live.LivePlayerHandle>()
-    // @ts-expect-error Live types use the complete LiveVideoPlayer prefix.
-    expectTypeOf<live.LivePlayerState>()
-    // @ts-expect-error Live types use the complete LiveVideoPlayer prefix.
-    expectTypeOf<live.LivePlayerActions>()
-    // @ts-expect-error Live types use the complete LiveVideoPlayer prefix.
-    expectTypeOf<live.LivePlayerElement>()
-    // @ts-expect-error Live types use the complete LiveVideoPlayer prefix.
-    expectTypeOf<live.LivePlayerTarget>()
-    // @ts-expect-error Live video media props are explicitly named.
-    expectTypeOf<live.LiveMediaProps>()
+
+    // Each missing alias must produce its own compiler error.
+    expectTypeOf<
+      [
+        // @ts-expect-error Video types use the explicit VideoPlayer prefix.
+        video.PlayerHandle,
+        // @ts-expect-error Video types use the explicit VideoPlayer prefix.
+        video.PlayerStore,
+        // @ts-expect-error Video types use the explicit VideoPlayer prefix.
+        video.PlayerState,
+        // @ts-expect-error Video types use the explicit VideoPlayer prefix.
+        video.PlayerActions,
+        // @ts-expect-error Video types use the explicit VideoPlayer prefix.
+        video.PlayerElement,
+        // @ts-expect-error Video types use the explicit VideoPlayer prefix.
+        video.PlayerTarget,
+        // @ts-expect-error Video media props are explicitly named.
+        video.MediaProps,
+        // @ts-expect-error Live types use the complete LiveVideoPlayer prefix.
+        live.LivePlayerHandle,
+        // @ts-expect-error Live types use the complete LiveVideoPlayer prefix.
+        live.LivePlayerState,
+        // @ts-expect-error Live types use the complete LiveVideoPlayer prefix.
+        live.LivePlayerActions,
+        // @ts-expect-error Live types use the complete LiveVideoPlayer prefix.
+        live.LivePlayerElement,
+        // @ts-expect-error Live types use the complete LiveVideoPlayer prefix.
+        live.LivePlayerTarget,
+        // @ts-expect-error Live video media props are explicitly named.
+        live.LiveMediaProps,
+      ]
+    >().toBeArray()
   })
 
   it.each([
@@ -232,6 +249,7 @@ describe('published API names and paths', () => {
     'does not expose historical runtime aliases in %s',
     (_name, entry, removed) => {
       expect.hasAssertions()
+
       for (const name of removed) {
         expect(entry).not.toHaveProperty(name)
       }
@@ -255,10 +273,12 @@ describe('published API names and paths', () => {
 
   it('publishes the legacy stylesheet under the video namespace', async () => {
     expect.hasAssertions()
+
     const css = await readFile(
       require.resolve('videojs-vue/video/skins/legacy.css'),
       'utf8',
     )
+
     expect(css).toContain('.vjs-legacy')
   })
 })

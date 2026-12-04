@@ -41,7 +41,6 @@ import {
 } from '../../helpers'
 
 async function flushDestruction() {
-  // oxlint-disable-next-line promise/avoid-new -- Wait for the real browser frame lifecycle.
   await new Promise<void>(resolve => {
     requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
   })
@@ -86,6 +85,7 @@ describe('player contracts', () => {
   ])('$name', ({ Player, Root, Media, Skin, tag }) => {
     it('retains individually cached controls until their actual eviction', async () => {
       expect.hasAssertions()
+
       const Panel = defineComponent(() => () => h('div', [h(PlayButton)]))
       const Other = defineComponent(() => () => h('p', 'Other panel'))
       const Third = defineComponent(() => () => h('p', 'Third panel'))
@@ -116,29 +116,39 @@ describe('player contracts', () => {
       content.value = Other
       await settle()
       await flushDestruction()
+
       expect(destroy).not.toHaveBeenCalled()
+
       content.value = Panel
       await settle()
+
       expect(container.querySelector('media-play-button')).toBe(button)
+
       button.click()
       await settle()
+
       expect(
         container.querySelector<HTMLMediaElement>('video, audio')!.paused,
       ).toBe(false)
+
       content.value = Other
       await settle()
       content.value = Third
       await settle()
       await flushDestruction()
+
       expect(destroy).toHaveBeenCalledTimes(1)
+
       unmount()
       disposals.pop()
       await flushDestruction()
+
       expect(destroy).toHaveBeenCalledTimes(1)
     })
 
     it('retains individually cached skins and their shadow controls', async () => {
       expect.hasAssertions()
+
       const CachedSkin = defineComponent(
         () => () =>
           h(Skin, null, {
@@ -164,24 +174,32 @@ describe('player contracts', () => {
       content.value = defineComponent(() => () => h('p', 'Cached'))
       await settle()
       await flushDestruction()
+
       expect(destroy).not.toHaveBeenCalled()
+
       await reconnectPlayer(() => {
         content.value = CachedSkin
       })
+
       expect(container.querySelector(tag)).toBe(skin)
+
       button.click()
       await settle()
+
       expect(
         container.querySelector<HTMLMediaElement>('video, audio')!.paused,
       ).toBe(false)
+
       unmount()
       disposals.pop()
       await flushDestruction()
+
       expect(destroy).toHaveBeenCalledTimes(1)
     })
 
     it('pauses and unregisters independently cached media, then restores it without autoplay', async () => {
       expect.hasAssertions()
+
       const visible = shallowRef(true)
       const volume = shallowRef(0.4)
       const played = vi.fn()
@@ -202,7 +220,6 @@ describe('player contracts', () => {
                   h(MediaContainer, null, {
                     default: () =>
                       h(KeepAlive, null, {
-                        // oxlint-disable-next-line vitest/no-conditional-in-test -- Drives the adapter's independent cache.
                         default: () => (visible.value ? h(Cached) : h('div')),
                       }),
                   }),
@@ -217,23 +234,32 @@ describe('player contracts', () => {
       const { store } = player.value!
       visible.value = false
       await settle()
+
       expect(pause).toHaveBeenCalledWith()
       expect(media.paused).toBe(true)
       expect(player.value!.media).toBeNull()
       expect(player.value!.store).toBe(store)
+
       volume.value = 0.8
       await settle()
+
       expect(media.volume).toBe(0.4)
+
       played.mockClear()
       media.dispatchEvent(new Event('play'))
+
       expect(played).not.toHaveBeenCalled()
+
       await reconnectPlayer(() => {
         visible.value = true
       })
+
       expect(player.value!.media).toBe(media)
       expect(media.paused).toBe(true)
       expect(media.volume).toBe(0.8)
+
       await player.value!.play()
+
       expect(played).toHaveBeenCalledTimes(1)
     })
 
@@ -241,6 +267,7 @@ describe('player contracts', () => {
       'applies settings to replacement media %s before the upstream target catches up',
       async mode => {
         expect.hasAssertions()
+
         const revision = shallowRef<number | null>(0)
         const errors: unknown[] = []
         const player = shallowRef<
@@ -249,7 +276,6 @@ describe('player contracts', () => {
         const { container } = mount(
           defineComponent({
             setup() {
-              // oxlint-disable-next-line promise/prefer-await-to-callbacks -- Vue's error capture hook receives the actual child watcher failure.
               onErrorCaptured(error => {
                 errors.push(error)
                 return false
@@ -262,7 +288,6 @@ describe('player contracts', () => {
                     default: () =>
                       h(MediaContainer, null, {
                         default: () =>
-                          // oxlint-disable-next-line vitest/no-conditional-in-test -- Exercises both direct replacement and an async resolver gap.
                           revision.value === null
                             ? null
                             : h(Media, {
@@ -281,7 +306,6 @@ describe('player contracts', () => {
         await settle()
         const original = player.value!.media!
         const root = player.value!.element
-        // oxlint-disable-next-line vitest/no-conditional-in-test -- An async resolver can leave the root without media between selections.
         if (mode === 'after removal') {
           revision.value = null
           await settle()
@@ -290,6 +314,7 @@ describe('player contracts', () => {
         await settle()
         const replacement =
           container.querySelector<HTMLMediaElement>('video, audio')!
+
         expect(errors).toStrictEqual([])
         expect(player.value!.element).toBe(root)
         expect(player.value!.media).toBe(replacement)
@@ -306,6 +331,7 @@ describe('player contracts', () => {
       'keeps %s controls and metadata live after a long cache',
       async mode => {
         expect.hasAssertions()
+
         const visible = shallowRef(true)
         const title = shallowRef('Before')
         const player = shallowRef<
@@ -314,7 +340,6 @@ describe('player contracts', () => {
         const ready = vi.fn()
         const Cached = defineComponent(
           () => () =>
-            // oxlint-disable-next-line vitest/no-conditional-in-test -- Selects the parameterized component fixture.
             mode === 'packaged'
               ? h(Player, { ref: player, title: title.value, onReady: ready })
               : h(
@@ -332,7 +357,6 @@ describe('player contracts', () => {
           defineComponent(
             () => () =>
               h(KeepAlive, null, {
-                // oxlint-disable-next-line vitest/no-conditional-in-test -- Drives KeepAlive activation.
                 default: () => (visible.value ? h(Cached) : h('div')),
               }),
           ),
@@ -341,7 +365,6 @@ describe('player contracts', () => {
         const handle = player.value!
         const root = handle.element!
         const button =
-          // oxlint-disable-next-line vitest/no-conditional-in-test -- Composed controls use light DOM; skin controls use shadow DOM.
           container.querySelector('media-play-button') ??
           container
             .querySelector(tag)!
@@ -351,26 +374,35 @@ describe('player contracts', () => {
         visible.value = false
         await settle()
         await flushDestruction()
+
         expect(handle.store).toBeNull()
         expect(destroyRoot).not.toHaveBeenCalled()
         expect(destroyButton).not.toHaveBeenCalled()
+
         await reconnectPlayer(() => {
           visible.value = true
         })
+
         expect(handle.store?.target?.container?.isConnected).toBe(true)
+
         title.value = 'After'
         await settle()
+
         expect(handle.store?.title).toBe('After')
+
         button.click()
         await settle()
+
         expect(handle.store?.paused).toBe(false)
         expect(ready).toHaveBeenCalledTimes(2)
+
         visible.value = false
         await settle()
         await flushDestruction()
         unmount()
         disposals.pop()
         await flushDestruction()
+
         expect(destroyRoot).toHaveBeenCalledTimes(1)
         expect(destroyButton).toHaveBeenCalledTimes(1)
       },
@@ -378,6 +410,7 @@ describe('player contracts', () => {
 
     it('preserves mute when relinquishing the binding, then accepts explicit values', async () => {
       expect.hasAssertions()
+
       const muted = shallowRef<boolean | undefined>(true)
       const player = shallowRef<
         VideoPlayerHandle | AudioPlayerHandle | LiveVideoPlayerHandle | null
@@ -397,17 +430,21 @@ describe('player contracts', () => {
       updated.mockClear()
       muted.value = undefined
       await settle()
+
       expect(player.value?.media?.muted).toBe(true)
       expect(player.value?.store?.muted).toBe(true)
       expect(updated).not.toHaveBeenCalled()
+
       muted.value = false
       await settle()
+
       expect(player.value?.media?.muted).toBe(false)
       expect(updated).toHaveBeenLastCalledWith(false)
     })
 
     it('forwards nested keyed fragment posters and preserves identity when reordered', async () => {
       expect.hasAssertions()
+
       const items = shallowRef(['first', 'second'])
       const { container } = mount(
         defineComponent(
@@ -428,12 +465,15 @@ describe('player contracts', () => {
       )
       await settle()
       const images = [...container.querySelectorAll('img')]
+
       expect(images.map(image => image.getAttribute('slot'))).toStrictEqual([
         'poster',
         'poster',
       ])
+
       items.value = ['second', 'first']
       await settle()
+
       expect([...container.querySelectorAll('img')]).toStrictEqual(
         images.toReversed(),
       )
@@ -441,6 +481,7 @@ describe('player contracts', () => {
 
     it('hydrates muted media and fragment posters without losing their state', async () => {
       expect.hasAssertions()
+
       const muted = shallowRef<boolean | undefined>(true)
       const player = shallowRef<
         VideoPlayerHandle | AudioPlayerHandle | LiveVideoPlayerHandle | null
@@ -458,12 +499,14 @@ describe('player contracts', () => {
       )
       const container = document.createElement('div')
       container.innerHTML = await renderToString(createSSRApp(Fixture))
+
       expect(
         container.querySelector('video, audio')?.hasAttribute('muted'),
       ).toBe(true)
       expect(container.querySelector('img')?.getAttribute('slot')).toBe(
         'poster',
       )
+
       document.body.append(container)
       const app = createSSRApp(Fixture)
       app.mount(container)
@@ -474,6 +517,7 @@ describe('player contracts', () => {
       await settle()
       muted.value = undefined
       await settle()
+
       expect(player.value?.media?.muted).toBe(true)
       expect(player.value?.store?.muted).toBe(true)
       expect(container.querySelector('img')?.getAttribute('slot')).toBe(
@@ -484,6 +528,7 @@ describe('player contracts', () => {
 
   it('forwards fragment thumbnails', async () => {
     expect.hasAssertions()
+
     const { container } = mount(
       defineComponent(
         () => () =>
@@ -494,6 +539,7 @@ describe('player contracts', () => {
       ),
     )
     await settle()
+
     expect(container.querySelector('img')?.getAttribute('slot')).toBe(
       'thumbnail',
     )
@@ -501,6 +547,7 @@ describe('player contracts', () => {
 
   it('preserves HLS mute when its binding is removed', async () => {
     expect.hasAssertions()
+
     const muted = shallowRef<boolean | undefined>(true)
     const player = shallowRef<VideoPlayerHandle | null>(null)
     mount(
@@ -512,12 +559,14 @@ describe('player contracts', () => {
     await settle()
     muted.value = undefined
     await settle()
+
     expect(player.value?.media?.muted).toBe(true)
     expect(player.value?.store?.muted).toBe(true)
   })
 
   it('preserves added shadow controls and disposes removed ones', async () => {
     expect.hasAssertions()
+
     const content = shallowRef<Component>(VideoPlayer)
     const { container, unmount } = mount(
       defineComponent(
@@ -533,6 +582,7 @@ describe('player contracts', () => {
     removed.remove()
     await settle()
     await flushDestruction()
+
     expect(destroyRemoved).toHaveBeenCalledTimes(1)
 
     const added = document.createElement('media-play-button')
@@ -542,22 +592,28 @@ describe('player contracts', () => {
     content.value = defineComponent(() => () => h('p', 'Cached'))
     await settle()
     await flushDestruction()
+
     expect(destroyAdded).not.toHaveBeenCalled()
+
     await reconnectPlayer(() => {
       content.value = VideoPlayer
     })
     added.click()
     await settle()
+
     expect(container.querySelector('video')!.paused).toBe(false)
+
     unmount()
     disposals.pop()
     await flushDestruction()
+
     expect(destroyAdded).toHaveBeenCalledTimes(1)
     expect(destroyRemoved).toHaveBeenCalledTimes(1)
   })
 
   it('destroys a cached player and its shadow controls when evicted', async () => {
     expect.hasAssertions()
+
     const content = shallowRef<Component>(VideoPlayer)
     const { container } = mount(
       defineComponent(
@@ -581,10 +637,13 @@ describe('player contracts', () => {
     content.value = defineComponent(() => () => h('p', 'Second'))
     await settle()
     await flushDestruction()
+
     expect(destroyRoot).not.toHaveBeenCalled()
+
     content.value = defineComponent(() => () => h('p', 'Third'))
     await settle()
     await flushDestruction()
+
     expect(destroyRoot).toHaveBeenCalledTimes(1)
     expect(destroyButton).toHaveBeenCalledTimes(1)
   })

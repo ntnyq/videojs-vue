@@ -34,7 +34,11 @@ export const UI_RECIPES = [
   {
     id: 'chapters',
     filename: 'ChapterRecipe.vue',
-    components: ['TimeSliderChapters', 'TimeSliderChapterTitle'],
+    components: [
+      'TimeSliderChapters',
+      'TimeSliderChapterTitle',
+      'TimeSliderMarkers',
+    ],
   },
   {
     id: 'menus',

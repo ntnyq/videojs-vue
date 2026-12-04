@@ -20,6 +20,7 @@ describe('internationalization', () => {
 
   it('switches multiple players and custom controls without recreating media', async () => {
     expect.hasAssertions()
+
     const lang = shallowRef('zh-CN')
     const ready = vi.fn()
     const { container } = mount(
@@ -55,6 +56,7 @@ describe('internationalization', () => {
     )) {
       buttons.push(...skin.shadowRoot!.querySelectorAll('media-play-button'))
     }
+
     expect(buttons.length).toBeGreaterThanOrEqual(3)
     expect(
       buttons.every(button => button.getAttribute('aria-label') === '播放'),
@@ -63,6 +65,7 @@ describe('internationalization', () => {
 
     lang.value = 'en'
     await settle()
+
     expect(
       buttons.every(button => button.getAttribute('aria-label') === 'Play'),
     ).toBe(true)
@@ -72,6 +75,7 @@ describe('internationalization', () => {
 
   it('inherits ancestor language, isolates nested providers, and clears overrides', async () => {
     expect.hasAssertions()
+
     const ambient = shallowRef('zh-CN')
     const nested = shallowRef<string | undefined>('en')
     const { container } = mount(
@@ -107,17 +111,23 @@ describe('internationalization', () => {
       [...container.querySelectorAll('media-text')].map(
         element => element.textContent,
       )
+
     expect(texts()).toStrictEqual(['播放', 'Play'])
+
     nested.value = undefined
     await settle()
+
     expect(texts()).toStrictEqual(['播放', '播放'])
+
     ambient.value = 'en'
     await settle()
+
     expect(texts()).toStrictEqual(['Play', 'Play'])
   })
 
   it('uses the shared registry for late overrides and regional fallback', async () => {
     expect.hasAssertions()
+
     const locale = 'en-XV'
     const translations = {
       buttons: { play: 'Start movie' },
@@ -140,27 +150,33 @@ describe('internationalization', () => {
       ),
     )
     await settle()
+
     expect(container.textContent).toBe('Play')
+
     const changed = vi.fn()
     const unsubscribe = onI18nRegistryChange(changed)
     disposals.push(unsubscribe)
     registerI18n(locale, translations)
     await settle()
+
     expect(container.textContent).toBe('Start movie')
     expect(hasRegisteredLocale(locale)).toBe(true)
     expect(getI18nTranslations(`${locale}-demo`)['buttons.play']).toBe(
       'Start movie',
     )
     expect(changed).toHaveBeenCalledTimes(1)
+
     unsubscribe()
     registerI18n(locale, { buttons: { play: 'Start again' } })
     await settle()
+
     expect(container.textContent).toBe('Start again')
     expect(changed).toHaveBeenCalledTimes(1)
   })
 
   it('updates text tokens and fallbacks while forwarding attrs and events', async () => {
     expect.hasAssertions()
+
     const token = shallowRef('buttons.play')
     const fallback = shallowRef('Play')
     const clicked = vi.fn()
@@ -184,31 +200,43 @@ describe('internationalization', () => {
       ),
     )
     await settle()
+
     expect(container.querySelector('media-i18n')?.className).toBe(
       'translations',
     )
     expect(container.querySelector('.label')?.textContent).toBe('播放')
+
     container
       .querySelector('media-text')
       ?.dispatchEvent(new MouseEvent('click'))
+
     expect(clicked).toHaveBeenCalledTimes(1)
+
     token.value = 'buttons.pause'
     fallback.value = 'Pause'
     await settle()
+
     expect(container.textContent).toBe('暂停')
+
     token.value = 'custom.missing'
     await settle()
+
     expect(container.textContent).toBe('Pause')
+
     fallback.value = 'Unavailable'
     await settle()
+
     expect(container.textContent).toBe('Unavailable')
+
     fallback.value = ''
     await settle()
+
     expect(container.textContent).toBe('')
   })
 
   it('derives direction and supports an explicit direction override', async () => {
     expect.hasAssertions()
+
     const lang = shallowRef('ar')
     const dir = shallowRef<'ltr' | undefined>()
     const { container } = mount(
@@ -218,20 +246,28 @@ describe('internationalization', () => {
     )
     await settle()
     const provider = container.querySelector('media-i18n')!
+
     expect(provider.dir).toBe('rtl')
+
     dir.value = 'ltr'
     await settle()
+
     expect(provider.dir).toBe('ltr')
+
     dir.value = undefined
     await settle()
+
     expect(provider.dir).toBe('rtl')
+
     lang.value = 'en'
     await settle()
+
     expect(provider.dir).toBe('ltr')
   })
 
   it('hydrates translated elements that upgraded before Vue mounted', async () => {
     expect.hasAssertions()
+
     const lang = shallowRef('zh-CN')
     const Example = defineComponent(
       () => () =>
@@ -252,7 +288,9 @@ describe('internationalization', () => {
     container.innerHTML = await renderToString(createSSRApp(Example))
     document.body.append(container)
     await settle()
+
     expect(container.textContent).toBe('播放')
+
     const warn = vi.spyOn(console, 'warn')
     const error = vi.spyOn(console, 'error')
     const app = createSSRApp(Example)
@@ -262,11 +300,14 @@ describe('internationalization', () => {
       container.remove()
     })
     await settle()
+
     expect(container.textContent).toBe('播放')
     expect(warn).not.toHaveBeenCalled()
     expect(error).not.toHaveBeenCalled()
+
     lang.value = 'en'
     await settle()
+
     expect(container.textContent).toBe('Play')
   })
 })

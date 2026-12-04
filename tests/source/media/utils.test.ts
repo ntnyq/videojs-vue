@@ -22,7 +22,6 @@ function mockCanvas(
     .mockReturnValue(context)
   const toBlob = vi
     .spyOn(HTMLCanvasElement.prototype, 'toBlob')
-    // oxlint-disable-next-line promise/prefer-await-to-callbacks -- Mock the browser encoding callback.
     .mockImplementation(callback => callback(blob))
   return { drawImage, getContext, toBlob, blob }
 }
@@ -32,15 +31,19 @@ describe('video frame capture', () => {
 
   it('captures intrinsic pixels and returns bytes without changing playback or owning a URL', async () => {
     expect.hasAssertions()
+
     const video = createVideo()
     const { drawImage, toBlob, blob } = mockCanvas()
     const pause = vi.spyOn(video, 'pause')
     const play = vi.spyOn(video, 'play')
     video.currentTime = 12
     const frame = await captureVideoFrame(video)
+
     expect(frame).toBe(blob)
     expect(drawImage).toHaveBeenCalledWith(video, 0, 0, 1280, 720)
+
     const canvas = toBlob.mock.instances[0]!
+
     expect(canvas).toMatchObject({ width: 1280, height: 720 })
     expect(toBlob).toHaveBeenCalledWith(
       expect.any(Function),
@@ -54,17 +57,20 @@ describe('video frame capture', () => {
 
   it('forwards encoding options while preserving a browser fallback MIME type', async () => {
     expect.hasAssertions()
+
     const { toBlob } = mockCanvas()
     const frame = await captureVideoFrame(createVideo(), {
       type: 'image/webp',
       quality: 0.8,
     })
+
     expect(toBlob).toHaveBeenCalledWith(expect.any(Function), 'image/webp', 0.8)
     expect(frame.type).toBe('image/png')
   })
 
   it('rejects absent media, audio, and adapters without reading private adapter internals', async () => {
     expect.hasAssertions()
+
     const adapter = document.createElement('hlsjs-video')
     const target = vi.fn(() => createVideo())
     Object.defineProperty(adapter, 'target', { get: target })
@@ -89,6 +95,7 @@ describe('video frame capture', () => {
         await expect(captureVideoFrame(media)).rejects.toThrow('native video')
       }),
     )
+
     expect(target).not.toHaveBeenCalled()
   })
 
@@ -98,8 +105,10 @@ describe('video frame capture', () => {
     ['videoHeight', 0],
   ])('rejects a missing frame when %s is %s', async (property, value) => {
     expect.hasAssertions()
+
     const video = createVideo()
     Object.defineProperty(video, property, { value })
+
     await expect(captureVideoFrame(video)).rejects.toThrow('No video frame')
   })
 
@@ -115,11 +124,15 @@ describe('video frame capture', () => {
 
   it('reports unavailable canvas contexts and null encodings', async () => {
     expect.hasAssertions()
+
     const { getContext } = mockCanvas(null)
+
     await expect(captureVideoFrame(createVideo())).rejects.toThrow(
       'encoding failed',
     )
+
     getContext.mockReturnValue(null)
+
     await expect(captureVideoFrame(createVideo())).rejects.toThrow(
       '2D rendering',
     )
@@ -127,16 +140,20 @@ describe('video frame capture', () => {
 
   it('preserves browser drawing and cross-origin encoding errors', async () => {
     expect.hasAssertions()
+
     const { drawImage, toBlob } = mockCanvas()
     const securityError = new DOMException('Canvas is tainted', 'SecurityError')
     toBlob.mockImplementation(() => {
       throw securityError
     })
+
     await expect(captureVideoFrame(createVideo())).rejects.toBe(securityError)
+
     const drawingError = new DOMException('No frame', 'InvalidStateError')
     drawImage.mockImplementation(() => {
       throw drawingError
     })
+
     await expect(captureVideoFrame(createVideo())).rejects.toBe(drawingError)
   })
 })
@@ -168,6 +185,7 @@ describe('media downloads', () => {
       },
     )
   })
+
   afterEach(() => {
     vi.runOnlyPendingTimers()
     vi.useRealTimers()
@@ -180,8 +198,10 @@ describe('media downloads', () => {
 
   it('links file URLs directly without buffering and does not revoke caller URLs', () => {
     expect.hasAssertions()
+
     downloadMedia('/lesson.mp4', 'lesson.mp4')
     downloadMedia('blob:https://example.com/caller', 'caller.webm')
+
     expect(clicks[0]).toStrictEqual({
       href: new URL('/lesson.mp4', document.baseURI).href,
       filename: 'lesson.mp4',
@@ -189,20 +209,26 @@ describe('media downloads', () => {
       target: '_blank',
     })
     expect(createObjectURL).not.toHaveBeenCalled()
+
     vi.runOnlyPendingTimers()
+
     expect(revokeObjectURL).not.toHaveBeenCalled()
     expect(document.querySelector('a[download]')).toBeNull()
   })
 
   it('keeps Blob URLs alive during browser handoff then releases them', () => {
     expect.hasAssertions()
+
     const blob = new Blob(['video'], { type: 'video/mp4' })
     downloadMedia(blob, 'video.mp4')
+
     expect(createObjectURL).toHaveBeenCalledWith(blob)
     expect(clicks[0]?.href).toBe('blob:https://example.com/owned')
     expect(revokeObjectURL).not.toHaveBeenCalled()
     expect(document.querySelector('a[download]')).toBeNull()
+
     vi.advanceTimersByTime(60_000)
+
     expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith(
       'blob:https://example.com/owned',
     )
@@ -210,14 +236,18 @@ describe('media downloads', () => {
 
   it('cleans up the anchor and owned URL if the browser click throws', () => {
     expect.hasAssertions()
+
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
       throw new Error('Blocked')
     })
+
     expect(() => downloadMedia(new Blob(['video']), 'video.mp4')).toThrow(
       'Blocked',
     )
     expect(document.querySelector('a[download]')).toBeNull()
+
     vi.runOnlyPendingTimers()
+
     expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith(
       'blob:https://example.com/owned',
     )
@@ -225,15 +255,16 @@ describe('media downloads', () => {
 
   it('rejects empty inputs and unsupported URL protocols before triggering a download', () => {
     expect.hasAssertions()
+
     for (const source of [
       '',
       '  ',
-      // oxlint-disable-next-line no-script-url -- Reject executable URL input.
       'javascript:alert(1)',
       'file:///video.mp4',
     ]) {
       expect(() => downloadMedia(source, 'video.mp4')).toThrow(TypeError)
     }
+
     expect(() => downloadMedia('/video.mp4', ' ')).toThrow('filename')
     expect(clicks).toStrictEqual([])
     expect(createObjectURL).not.toHaveBeenCalled()

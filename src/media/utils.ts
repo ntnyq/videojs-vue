@@ -48,7 +48,6 @@ export async function captureVideoFrame(
     throw new Error('[videojs-vue] Canvas 2D rendering is unavailable.')
   }
   context.drawImage(media, 0, 0, canvas.width, canvas.height)
-  // oxlint-disable-next-line promise/avoid-new -- Canvas encoding uses a callback API.
   return await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
       blob => {

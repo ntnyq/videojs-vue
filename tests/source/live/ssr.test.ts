@@ -10,6 +10,7 @@ describe('live server rendering', () => {
     'renders the %s HLS live preset without browser globals',
     async skin => {
       expect.hasAssertions()
+
       const html = await renderToString(
         createSSRApp(() =>
           h(LiveVideoPlayer, {
@@ -21,6 +22,7 @@ describe('live server rendering', () => {
           }),
         ),
       )
+
       expect(html).toContain('<live-video-player content-title="Live"')
       expect(html).toContain('<hlsjs-video')
       expect(html).toContain('src="/live.m3u8"')

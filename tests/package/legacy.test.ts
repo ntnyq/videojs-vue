@@ -7,20 +7,19 @@ import { describe, expect, it } from 'vitest'
 describe('published legacy entry', () => {
   it('keeps opt-in polyfills after consumer tree shaking and restores missing APIs', async () => {
     expect.hasAssertions()
+
     const bundle = await rolldown({
       input: 'legacy-polyfill-consumer',
       plugins: [
         {
           name: 'legacy-polyfill-consumer',
           resolveId(id) {
-            // oxlint-disable-next-line vitest/no-conditional-in-test -- Only resolve the virtual consumer; dependencies use normal resolution.
             if (id === 'legacy-polyfill-consumer') {
               return id
             }
             return null
           },
           load(id) {
-            // oxlint-disable-next-line vitest/no-conditional-in-test -- Only resolve the virtual consumer; dependencies use normal resolution.
             if (id === 'legacy-polyfill-consumer') {
               return "import 'videojs-vue/polyfills'"
             }
@@ -48,6 +47,7 @@ describe('published legacy entry', () => {
           Object.getOwnPropertyDescriptor(Array.prototype, 'at').enumerable
         ])
       `)
+
       expect(JSON.parse(result)).toStrictEqual([2, null, true, false, false])
     } finally {
       await bundle.close()
@@ -56,6 +56,7 @@ describe('published legacy entry', () => {
 
   it('bundles upstream for Chrome 90 without modern skins, HLS or implicit global polyfills', async () => {
     expect.hasAssertions()
+
     const bundle = await rolldown({
       input: 'videojs-vue/video/legacy',
       external: ['vue'],
@@ -70,6 +71,7 @@ describe('published legacy entry', () => {
           id.slice(id.lastIndexOf('node_modules/') + 13),
         ),
       )
+
       expect(modules.some(id => id.includes('/define/video/player.js'))).toBe(
         true,
       )
@@ -83,10 +85,12 @@ describe('published legacy entry', () => {
       expect(chunks.map(chunk => chunk.code).join('\n')).not.toMatch(
         /static\s*\{/u,
       )
+
       const css = await readFile(
         new URL('../../dist/video/skins/legacy.css', import.meta.url),
         'utf8',
       )
+
       expect(css).toContain('.vjs-legacy')
       expect(css).not.toMatch(
         /@(?:layer|container|scope)|:has\(|(?:oklch|color-mix)\(|\d+cq[whib]/u,

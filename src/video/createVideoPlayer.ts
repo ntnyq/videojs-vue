@@ -15,12 +15,39 @@ export type VideoMediaComponent = typeof Video
 
 type VideoSkin = 'default' | 'neutral' | 'compat' | 'legacy'
 
+type BaseVideoPlayer = ReturnType<typeof createBaseVideoPlayer>
+
+/**
+ * Retains Vue's component options while exposing the player handle and bound skins on the instance.
+ */
+export type PlayerComponent<Skin extends VideoSkin> = Omit<
+  BaseVideoPlayer,
+  never
+> &
+  (new () => InstanceType<BaseVideoPlayer> &
+    VideoPlayerHandle & {
+      $props: { skin?: Skin }
+    })
+
 export function createVideoPlayer<Skin extends VideoSkin>(
   componentName: string,
   skins: Record<Skin, Component>,
   initialSkin: NoInfer<Skin>,
+): PlayerComponent<Skin> {
+  const component: Omit<BaseVideoPlayer, never> = createBaseVideoPlayer(
+    componentName,
+    skins,
+    initialSkin,
+  )
+  return component as PlayerComponent<Skin>
+}
+
+function createBaseVideoPlayer<Skin extends VideoSkin>(
+  componentName: string,
+  skins: Record<Skin, Component>,
+  initialSkin: NoInfer<Skin>,
 ) {
-  const component = defineComponent({
+  return defineComponent({
     name: componentName,
     inheritAttrs: false,
     props: {
@@ -28,7 +55,7 @@ export function createVideoPlayer<Skin extends VideoSkin>(
       title: String,
       media: {
         type: Object as PropType<VideoMediaComponent>,
-        default: () => Video,
+        default: (): VideoMediaComponent => Video,
       },
       skin: {
         type: String as PropType<VideoSkin>,
@@ -101,11 +128,4 @@ export function createVideoPlayer<Skin extends VideoSkin>(
         )
     },
   })
-
-  // Vue cannot infer generic runtime props or expose() handles.
-  // Replace the constructor signature so callers see only bound skin keys.
-  type Instance = InstanceType<typeof component> & VideoPlayerHandle
-  return component as unknown as Omit<typeof component, never> & {
-    new (): Instance & { $props: { skin?: Skin } }
-  }
 }

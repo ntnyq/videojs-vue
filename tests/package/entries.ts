@@ -96,6 +96,7 @@ export const registrationEntries: Record<string, string[]> = {
       'thumbnail',
       'time-slider-chapters',
       'time-slider-chapter-title',
+      'time-slider-markers',
       'buffering-indicator',
       'seek-indicator',
       'seek-indicator-value',

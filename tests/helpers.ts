@@ -1,4 +1,3 @@
-// oxlint-disable-next-line import/no-nodejs-modules -- Test helpers run in Node.js.
 import { setTimeout as wait } from 'node:timers/promises'
 import { vi } from 'vitest'
 import { createApp, nextTick } from 'vue'
@@ -28,7 +27,7 @@ export async function settle() {
 /**
  * Video.js 10.0.1 reconnects native media before its container registers again.
  * Ignore only that transient diagnostic during a deliberate KeepAlive resume.
- * @param {() => void} activate - Restores the cached player to the document.
+ * @param activate - Restores the cached player to the document.
  */
 export async function reconnectPlayer(activate: () => void) {
   const { warn } = console

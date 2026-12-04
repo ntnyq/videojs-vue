@@ -29,6 +29,7 @@ describe('captions and playback rate controls', () => {
 
   it('selects subtitle languages and Off, follows external selection and hides without tracks', async () => {
     expect.hasAssertions()
+
     const player = shallowRef<VideoPlayerHandle | null>(null)
     const onChange = vi.fn()
     const { container } = mount(
@@ -75,7 +76,8 @@ describe('captions and playback rate controls', () => {
         let mode: TextTrackMode = 'disabled'
         return {
           id: language,
-          kind: 'subtitles' as const,
+          kind: 'subtitles',
+          source: 'media',
           language,
           label: language,
           get mode() {
@@ -85,18 +87,21 @@ describe('captions and playback rate controls', () => {
             mode = value
             textTracks.dispatchEvent(new Event('change'))
           },
-        }
+        } satisfies VideoPlayerState['textTrackList'][number]
       }),
     )
     Object.assign(textTracks, tracks, { length: tracks.length })
     Object.defineProperty(media, 'textTracks', { value: textTracks })
     await settle()
     const group = container.querySelector('media-captions-radio-group')!
+
     expect(group.getAttribute('aria-label')).toBe('Subtitle language')
     expect(group.querySelectorAll('[role="menuitemradio"]')).toHaveLength(3)
     expect(group.textContent).toContain('zh')
+
     group.querySelector<HTMLElement>('[data-track="zh"]')!.click()
     await settle()
+
     expect(tracks.map(track => track.mode)).toStrictEqual([
       'disabled',
       'showing',
@@ -108,22 +113,28 @@ describe('captions and playback rate controls', () => {
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({ detail: { value: 'zh' } }),
     )
+
     player.value!.store!.selectSubtitlesTrack('en')
     await settle()
+
     expect(
       group.querySelector('[data-track="en"]')?.getAttribute('aria-checked'),
     ).toBe('true')
+
     group.querySelector<HTMLElement>('[data-track="off"]')!.click()
     await settle()
+
     expect(tracks.map(track => track.mode)).toStrictEqual([
       'disabled',
       'disabled',
     ])
     expect(player.value!.store!.subtitlesShowing).toBe(false)
+
     tracks.splice(0)
     textTracks.length = 0
     textTracks.dispatchEvent(new Event('removetrack'))
     await settle()
+
     expect(group.hidden).toBe(true)
     expect(
       container.querySelector<HTMLButtonElement>(
@@ -134,6 +145,7 @@ describe('captions and playback rate controls', () => {
 
   it('cycles playback rates and selects generated menu items with store-owned state', async () => {
     expect.hasAssertions()
+
     const player = shallowRef<VideoPlayerHandle | null>(null)
     const onChange = vi.fn()
     const { container } = mount(
@@ -182,23 +194,30 @@ describe('captions and playback rate controls', () => {
     const media = container.querySelector('video')!
     const group = container.querySelector('media-playback-rate-radio-group')!
     const button = container.querySelector<HTMLElement>('.cycle')!
+
     expect(button.textContent).toBe('Speed')
     expect(group.getAttribute('aria-label')).toBe('Speed choices')
     expect(group.querySelectorAll('[role="menuitemradio"]')).toHaveLength(
       player.value!.store!.playbackRates.length,
     )
     expect(group.textContent).toContain('1.5x speed')
+
     const nextRate = player.value!.store!.playbackRates.find(
       rate => rate > media.playbackRate,
     )
+
     expect(nextRate).toBeDefined()
+
     button.click()
     await settle()
+
     expect(media.playbackRate).toBe(nextRate)
     expect(player.value!.store!.playbackRate).toBe(nextRate)
     expect(button.dataset['rate']).toBe(String(nextRate))
+
     group.querySelector<HTMLElement>('[data-rate="1.5"]')!.click()
     await settle()
+
     expect(media.playbackRate).toBe(1.5)
     expect(player.value!.store!.playbackRate).toBe(1.5)
     expect(
@@ -207,22 +226,29 @@ describe('captions and playback rate controls', () => {
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({ detail: { value: '1.5' } }),
     )
+
     player.value!.setPlaybackRate(2)
     await settle()
+
     expect(
       group.querySelector('[data-rate="2"]')?.getAttribute('aria-checked'),
     ).toBe('true')
+
     container.querySelector<HTMLElement>('[commandfor="speed-menu"]')!.click()
     await settle()
+
     expect(media.playbackRate).toBe(2)
     expect(container.querySelector<MenuElement>('media-menu')!.open).toBe(true)
+
     button.click()
     await settle()
+
     expect(media.playbackRate).toBe(player.value!.store!.playbackRates[0])
   })
 
   it('synchronizes optional props and restores constructor defaults when removed', async () => {
     expect.hasAssertions()
+
     const captionsProps = shallowRef<
       InstanceType<typeof CaptionsRadioGroup>['$props']
     >({
@@ -260,6 +286,7 @@ describe('captions and playback rate controls', () => {
     const captions = container.querySelector('media-captions-radio-group')!
     const rates = container.querySelector('media-playback-rate-radio-group')!
     const button = container.querySelector('media-playback-rate-button')!
+
     expect(captions.formatTrack).toBe(formatTrackLanguage)
     expect(captions.label).toBe('Languages')
     expect(captions.disabled).toBe(true)
@@ -268,10 +295,12 @@ describe('captions and playback rate controls', () => {
     expect(button.label).toBe('Speed')
     expect(button.disabled).toBe(true)
     expect(button.getAttribute('commandfor')).toBe('speed-menu')
+
     captionsProps.value = {}
     rateProps.value = {}
     buttonProps.value = {}
     await settle()
+
     expect(captions.disabled).toBe(false)
     expect(captions.label).toBe('')
     expect(captions.formatTrack).not.toBe(formatTrackLanguage)

@@ -1,4 +1,3 @@
-/* oxlint-disable node/no-sync -- Vue's imported-prop type resolver requires a synchronous filesystem adapter. */
 import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -46,12 +45,14 @@ const originalControls = new Set([
 describe('ui component recipes', () => {
   it('assigns every new public UI binding to exactly one working recipe', async () => {
     expect.hasAssertions()
+
     const exports = await readFile(path.resolve('src/ui/index.ts'), 'utf8')
     const additions = [...exports.matchAll(/(?<=export \{ )\w+(?= \} from)/gu)]
       .map(match => match[0])
       .filter(name => !originalControls.has(name))
     const names = UI_COMPONENTS.map(item => item.name)
-    expect(names).toHaveLength(44)
+
+    expect(names).toHaveLength(45)
     expect(new Set(names).size).toBe(names.length)
     expect(names.toSorted()).toStrictEqual(additions.toSorted())
   })
@@ -60,12 +61,14 @@ describe('ui component recipes', () => {
     'provides rendered parts and a compilable source for $id',
     async recipe => {
       expect.hasAssertions()
+
       const filename = path.resolve(
         'playground/src/ui-components',
         recipe.filename,
       )
       const source = await readFile(filename, 'utf8')
       const { descriptor, errors } = parse(source, { filename })
+
       expect(errors).toStrictEqual([])
       expect(() =>
         compileScript(descriptor, {
@@ -76,12 +79,15 @@ describe('ui component recipes', () => {
           },
         }),
       ).not.toThrow()
+
       const template = compileTemplate({
         id: recipe.id,
         filename,
         source: descriptor.template!.content,
       })
+
       expect(template.errors).toStrictEqual([])
+
       for (const name of recipe.components) {
         expect(source).toContain(`import { ${name} } from 'videojs-vue/ui/`)
         expect(descriptor.template!.content).toContain(`<${name}`)
@@ -102,11 +108,12 @@ describe('ui component recipes', () => {
     )
     expect(findUiComponents('Tooltip', 'remote')).toStrictEqual([])
     expect(findUiComponents('does-not-exist')).toStrictEqual([])
-    expect(findUiComponents('')).toHaveLength(44)
+    expect(findUiComponents('')).toHaveLength(45)
   })
 
   it('provides contiguous local thumbnail ranges matching the chapter fixture', async () => {
     expect.hasAssertions()
+
     const chapters = await readFile(
       path.resolve('playground/public/ui-chapters.vtt'),
       'utf8',
@@ -115,6 +122,7 @@ describe('ui component recipes', () => {
       path.resolve('playground/public/ui-thumbnails.svg'),
       'utf8',
     )
+
     expect(chapters).toMatch(/^WEBVTT/u)
     expect(chapters.match(/ --> /gu)).toHaveLength(4)
     expect(thumbnails.map(item => item.startTime)).toStrictEqual([0, 8, 18, 28])
@@ -125,6 +133,7 @@ describe('ui component recipes', () => {
     expect(thumbnails.slice(0, -1).map(item => item.endTime)).toStrictEqual(
       thumbnails.slice(1).map(item => item.startTime),
     )
+
     for (const [index, thumbnail] of thumbnails.entries()) {
       expect(thumbnail.width).toBe(160)
       expect(thumbnail.height).toBe(90)
@@ -140,6 +149,7 @@ describe('ui component recipes', () => {
         translation.examples['ui-components'].title.length,
       ).toBeGreaterThan(0)
       expect(translation.uiComponents.search.length).toBeGreaterThan(0)
+
       for (const recipe of UI_RECIPES) {
         expect(
           translation.uiComponents.groups[recipe.id].title.length,

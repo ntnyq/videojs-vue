@@ -1,4 +1,4 @@
-/* oxlint-disable no-await-in-loop, node/no-top-level-await, node/no-sync -- This ESM CLI measures builds sequentially and uses deterministic gzip sizes. */
+/* oxlint-disable no-await-in-loop -- This ESM CLI measures builds sequentially and uses deterministic gzip sizes. */
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -21,7 +21,11 @@ interface BundleReport {
   total: BundleMetrics
   initialModules: string[]
   asyncModules: string[]
-  graph: { file: string; imports: string[]; dynamicImports: string[] }[]
+  graph: {
+    file: string
+    imports: string[]
+    dynamicImports: string[]
+  }[]
 }
 
 const isBaseline = process.argv.includes('--baseline')

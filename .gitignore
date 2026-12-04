@@ -22,3 +22,5 @@ output/
 
 # Generated API Reference
 docs/reference/api/
+
+.vitest/

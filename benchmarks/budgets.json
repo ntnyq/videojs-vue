@@ -10,44 +10,44 @@
     "total": 500
   },
   "videoCore": {
-    "initial": 15900,
-    "async": 0,
-    "total": 15900
+    "initial": 20900,
+    "async": 500,
+    "total": 21400
   },
   "audioCore": {
-    "initial": 11500,
-    "async": 0,
-    "total": 11500
+    "initial": 18400,
+    "async": 500,
+    "total": 18900
   },
   "videoDefault": {
-    "initial": 82200,
+    "initial": 92100,
     "async": 65000,
-    "total": 147100
+    "total": 158500
   },
   "audioDefault": {
-    "initial": 61300,
-    "async": 0,
-    "total": 61300
+    "initial": 68900,
+    "async": 500,
+    "total": 69300
   },
   "videoLegacy": {
-    "initial": 98500,
+    "initial": 109700,
     "async": 65000,
-    "total": 163500
+    "total": 176000
   },
   "audioLegacy": {
-    "initial": 71300,
-    "async": 0,
-    "total": 71300
+    "initial": 79300,
+    "async": 500,
+    "total": 79800
   },
   "mixed": {
-    "initial": 92800,
+    "initial": 102600,
     "async": 65000,
-    "total": 157800
+    "total": 168900
   },
   "playButton": {
-    "initial": 15300,
-    "async": 0,
-    "total": 15300
+    "initial": 20100,
+    "async": 500,
+    "total": 20500
   },
   "hlsStatic": {
     "initial": 287900,
@@ -55,7 +55,7 @@
     "total": 353800
   },
   "hlsDynamic": {
-    "initial": 84000,
+    "initial": 93900,
     "async": 268500,
     "total": 355100
   },
@@ -65,19 +65,19 @@
     "total": 72200
   },
   "videoCompat": {
-    "initial": 81600,
+    "initial": 90000,
     "async": 65000,
-    "total": 146500
+    "total": 156400
   },
   "videoNeutral": {
-    "initial": 82500,
+    "initial": 92000,
     "async": 65000,
-    "total": 147500
+    "total": 158300
   },
   "audioNeutral": {
-    "initial": 61700,
-    "async": 0,
-    "total": 61700
+    "initial": 69200,
+    "async": 500,
+    "total": 69700
   },
   "liveState": {
     "initial": 500,
@@ -85,23 +85,23 @@
     "total": 500
   },
   "liveCore": {
-    "initial": 14400,
-    "async": 0,
-    "total": 14400
+    "initial": 20800,
+    "async": 500,
+    "total": 21300
   },
   "liveDefault": {
-    "initial": 67000,
-    "async": 0,
-    "total": 67000
+    "initial": 74900,
+    "async": 500,
+    "total": 75400
   },
   "liveNeutral": {
-    "initial": 67000,
-    "async": 0,
-    "total": 67000
+    "initial": 74900,
+    "async": 500,
+    "total": 75400
   },
   "liveButton": {
-    "initial": 13600,
-    "async": 0,
-    "total": 13600
+    "initial": 18300,
+    "async": 500,
+    "total": 18800
   }
 }

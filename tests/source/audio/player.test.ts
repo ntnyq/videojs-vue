@@ -15,6 +15,7 @@ describe('audio player component', () => {
 
   it('keeps real upstream state types', () => {
     expect.assertions(0)
+
     expectTypeOf<
       InstanceType<typeof AudioPlayer>
     >().toExtend<AudioPlayerHandle>()
@@ -36,6 +37,7 @@ describe('audio player component', () => {
 
   it('registers elements, attaches native media, forwards original events and exposes actions', async () => {
     expect.hasAssertions()
+
     const player = shallowRef<AudioPlayerHandle | null>(null)
     const ready = vi.fn()
     const played = vi.fn()
@@ -54,6 +56,7 @@ describe('audio player component', () => {
       ),
     )
     await settle()
+
     expect(ready).toHaveBeenCalledTimes(1)
     expect(player.value?.media).toBe(container.querySelector('audio'))
     expect(player.value?.store?.paused).toBe(true)
@@ -71,18 +74,25 @@ describe('audio player component', () => {
     expect(container.querySelector('audio-skin')?.className).toBe(
       'visible-surface',
     )
+
     const media = container.querySelector('audio')!
     const event = new Event('play')
     media.dispatchEvent(event)
+
     expect(played).toHaveBeenCalledWith(event)
+
     await player.value?.play()
+
     expect(player.value?.store?.paused).toBe(false)
+
     player.value?.pause()
+
     expect(player.value?.store?.paused).toBe(true)
   })
 
   it('updates props and confirms settings without a feedback loop', async () => {
     expect.hasAssertions()
+
     const src = shallowRef('/first.mp3')
     const volume = shallowRef(0.5)
     const muted = shallowRef(false)
@@ -105,12 +115,15 @@ describe('audio player component', () => {
     )
     await settle()
     const media = container.querySelector('audio')!
+
     expect(media.volume).toBe(0.5)
+
     src.value = '/second.mp3'
     volume.value = 0.8
     muted.value = true
     rate.value = 1.5
     await settle()
+
     expect(media.getAttribute('src')).toBe('/second.mp3')
     expect(media.volume).toBe(0.8)
     expect(media.muted).toBe(true)
@@ -118,15 +131,18 @@ describe('audio player component', () => {
     expect(media.querySelector('track')?.getAttribute('src')).toBe(
       '/captions.vtt',
     )
+
     changed.mockClear()
     media.volume = 0.3
     await settle()
+
     expect(volume.value).toBe(0.3)
     expect(changed).toHaveBeenCalledTimes(1)
   })
 
   it('preserves skin sizing with styles and maps supported poster slots', async () => {
     expect.hasAssertions()
+
     const { container } = mount(
       defineComponent(
         () => () =>
@@ -141,6 +157,7 @@ describe('audio player component', () => {
     )
     await settle()
     const skin = container.querySelector('audio-skin')!
+
     expect(skin.style.aspectRatio).toBe('')
     expect(skin.style.borderRadius).toBe('12px')
     expect(skin.querySelector('img')?.getAttribute('slot')).toBe('poster')
@@ -148,6 +165,7 @@ describe('audio player component', () => {
 
   it('provides audio state and actions to descendants and forwards source children', async () => {
     expect.hasAssertions()
+
     const rootPlayed = vi.fn()
     const mediaPlayed = vi.fn()
     const Controls = defineComponent({
@@ -182,13 +200,16 @@ describe('audio player component', () => {
     )
     await settle()
     const media = container.querySelector('audio')!
+
     expect(media.controls).toBe(true)
     expect(media.querySelector('source')?.getAttribute('src')).toBe(
       '/episode.ogg',
     )
     expect(container.querySelector('button')?.textContent).toBe('true')
+
     container.querySelector('button')!.click()
     await settle()
+
     expect(container.querySelector('button')?.textContent).toBe('false')
     expect(rootPlayed).toHaveBeenCalledTimes(1)
     expect(mediaPlayed).toHaveBeenCalledTimes(1)
@@ -197,6 +218,7 @@ describe('audio player component', () => {
 
   it('switches skins and forwards native source children without duplicate listeners', async () => {
     expect.hasAssertions()
+
     const skin = shallowRef<'default' | 'neutral'>('default')
     const player = shallowRef<AudioPlayerHandle | null>(null)
     const played = vi.fn()
@@ -222,15 +244,20 @@ describe('audio player component', () => {
     skin.value = 'neutral'
     await settle()
     const media = container.querySelector('audio')!
+
     expect(media).not.toBe(previous)
     expect(container.querySelector('audio-neutral-skin')).not.toBeNull()
     expect(media.querySelector('source')?.getAttribute('src')).toBe(
       '/episode.mp3',
     )
     expect(player.value?.media).toBe(media)
+
     previous.dispatchEvent(new Event('play'))
+
     expect(played).not.toHaveBeenCalled()
+
     await player.value!.play()
+
     expect(played).toHaveBeenCalledTimes(1)
     expect(player.value?.store?.paused).toBe(false)
   })

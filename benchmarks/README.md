@@ -56,3 +56,22 @@ isolation, and preset/skin boundaries remain enforced by `pnpm size:check`.
 | `hlsDynamic` / total   |          320,900 |              338,088 |     338,173 |     355,100 |
 | `liveButton` / initial |           12,000 |               12,420 |      12,897 |      13,600 |
 | `liveButton` / total   |           12,000 |               12,420 |      12,897 |      13,600 |
+
+## Video.js 10.7.1 budget update
+
+Video.js 10.7.1 adds text-track and cue modules to the initial player and
+control bundles. The affected entry graphs that previously had no async
+chunks now load `@videojs/core`'s WebVTT parser on demand. That chunk measures
+450–452 gzip bytes, so those async ceilings are now 500 bytes.
+
+The table compares gzip bytes at `06ed4cd` and after the upgrade. Rebundling
+the upgraded core entries with the previous Rolldown version changed their
+initial sizes by at most 3 bytes. Each exceeded ceiling was recalculated with
+5% headroom, rounded up to the next 100 bytes.
+
+| Scenario / phase       | Video.js 10.3.0 | Video.js 10.7.1 | New ceiling |
+| ---------------------- | --------------: | --------------: | ----------: |
+| `videoCore` / initial  |          15,101 |          19,868 |      20,900 |
+| `audioCore` / initial  |          10,872 |          17,509 |      18,400 |
+| `liveCore` / initial   |          13,968 |          19,804 |      20,800 |
+| `playButton` / initial |          14,553 |          19,069 |      20,100 |

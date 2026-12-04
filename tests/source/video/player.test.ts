@@ -9,6 +9,7 @@ describe('video player component', () => {
 
   it('keeps real upstream state types', () => {
     expect.assertions(0)
+
     expectTypeOf<
       InstanceType<typeof VideoPlayer>
     >().toExtend<VideoPlayerHandle>()
@@ -18,6 +19,7 @@ describe('video player component', () => {
 
   it('registers elements, attaches native media, forwards original events and exposes actions', async () => {
     expect.hasAssertions()
+
     const player = shallowRef<VideoPlayerHandle | null>(null)
     const ready = vi.fn()
     const played = vi.fn()
@@ -35,6 +37,7 @@ describe('video player component', () => {
       ),
     )
     await settle()
+
     expect(ready).toHaveBeenCalledTimes(1)
     expect(player.value?.store?.title).toBe('Video title')
     expect(player.value?.media).toBe(container.querySelector('video'))
@@ -42,18 +45,25 @@ describe('video player component', () => {
     expect(container.querySelector('video-skin')?.className).toBe(
       'visible-surface',
     )
+
     const media = container.querySelector('video')!
     const event = new Event('play')
     media.dispatchEvent(event)
+
     expect(played).toHaveBeenCalledWith(event)
+
     await player.value?.play()
+
     expect(player.value?.store?.paused).toBe(false)
+
     player.value?.pause()
+
     expect(player.value?.store?.paused).toBe(true)
   })
 
   it('updates props and confirms settings without a feedback loop', async () => {
     expect.hasAssertions()
+
     const src = shallowRef('/first.mp4')
     const volume = shallowRef(0.5)
     const muted = shallowRef(false)
@@ -76,12 +86,15 @@ describe('video player component', () => {
     )
     await settle()
     const media = container.querySelector('video')!
+
     expect(media.volume).toBe(0.5)
+
     src.value = '/second.mp4'
     volume.value = 0.8
     muted.value = true
     rate.value = 1.5
     await settle()
+
     expect(media.getAttribute('src')).toBe('/second.mp4')
     expect(media.volume).toBe(0.8)
     expect(media.muted).toBe(true)
@@ -89,15 +102,18 @@ describe('video player component', () => {
     expect(media.querySelector('track')?.getAttribute('src')).toBe(
       '/captions.vtt',
     )
+
     changed.mockClear()
     media.volume = 0.3
     await settle()
+
     expect(volume.value).toBe(0.3)
     expect(changed).toHaveBeenCalledTimes(1)
   })
 
   it('preserves skin sizing with styles and maps supported poster slots', async () => {
     expect.hasAssertions()
+
     const { container } = mount(
       defineComponent(
         () => () =>
@@ -112,6 +128,7 @@ describe('video player component', () => {
     )
     await settle()
     const skin = container.querySelector('video-skin')!
+
     expect(skin.style.aspectRatio).toBe('16 / 9')
     expect(skin.style.borderRadius).toBe('12px')
     expect(skin.querySelector('img')?.getAttribute('slot')).toBe('poster')

@@ -8,10 +8,6 @@ export default defineConfig({
       to: 'dist/video/skins',
     },
   ],
-  deps: {
-    // Vue's inferred $watch signature inlines the OnCleanup declaration.
-    onlyBundle: ['@vue/reactivity'],
-  },
   dts: true,
   entry: ['src/**/*.ts'],
   platform: 'browser',

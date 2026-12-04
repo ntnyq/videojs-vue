@@ -224,6 +224,22 @@
 .ui-chapter[data-pointing] {
   background: #71717a;
 }
+.ui-chapter-markers {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 10px;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.ui-chapter-markers > div {
+  position: absolute;
+  inset-block: 0;
+  left: var(--media-slider-marker-start);
+  width: 2px;
+  border-radius: 1px;
+  background: #fbbf24;
+}
 .ui-dialog {
   position: absolute;
   inset: 0;

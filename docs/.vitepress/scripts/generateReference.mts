@@ -1,6 +1,7 @@
-/* oxlint-disable import/no-nodejs-modules, node/no-top-level-await -- This standalone ESM script generates documentation in Node.js. */
 import { fileURLToPath } from 'node:url'
 import { Application } from 'typedoc'
+import type { TypeDocOptions } from 'typedoc'
+import type { PluginOptions as MarkdownPluginOptions } from 'typedoc-plugin-markdown'
 import packageJson from '../../../package.json' with { type: 'json' }
 
 const docsRoot = fileURLToPath(new URL('../../', import.meta.url))
@@ -24,7 +25,7 @@ const entryPoints = Object.entries(packageJson.exports).flatMap(
   },
 )
 
-const app = await Application.bootstrapWithPlugins({
+const options = {
   name: packageJson.name,
   entryPoints: entryPoints.map(entry => `${sourceRoot}${entry.source}.ts`),
   basePath: sourceRoot,
@@ -42,8 +43,9 @@ const app = await Application.bootstrapWithPlugins({
   hideBreadcrumbs: true,
   navigation: { includeFolders: false },
   validation: { notExported: false },
-})
+} satisfies TypeDocOptions & MarkdownPluginOptions & { docsRoot: string }
 
+const app = await Application.bootstrapWithPlugins(options)
 const project = await app.convert()
 if (!project) {
   throw new Error('Failed to generate API Reference')

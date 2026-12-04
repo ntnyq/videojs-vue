@@ -1,5 +1,5 @@
 ---
-description: All 72 upstream UI entries with Vue bindings, typed properties, and granular imports.
+description: All 73 upstream UI entries with Vue bindings, typed properties, and granular imports.
 ---
 
 # UI controls
@@ -172,7 +172,7 @@ All props are optional. Accepted action and target values follow the installed u
 
 ## Compound components
 
-Every official `@videojs/html@10.0.1` UI entry has a corresponding Vue binding. These components share the same default-slot, DOM-property, attribute, event, and default-restoration contract described above. Event payloads remain upstream `CustomEvent` objects; read `event.detail` and update controlled props explicitly.
+Every official `@videojs/html@10.7.1` UI entry has a corresponding Vue binding. These components share the same default-slot, DOM-property, attribute, event, and default-restoration contract described above. Event payloads remain upstream `CustomEvent` objects; read `event.detail` and update controlled props explicitly.
 
 | Components                                                                                             | Optional declared props                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -185,6 +185,7 @@ Every official `@videojs/html@10.0.1` UI entry has a corresponding Vue binding. 
 | `SliderValue`                                                                                          | `type: 'current' \| 'pointer'`                                                                                                            |
 | `Thumbnail`, `SliderThumbnail`                                                                         | `time`, `thumbnails: ThumbnailElement['thumbnails']`, `crossOrigin`, `loading`, `fetchPriority`                                           |
 | `TimeSliderChapters`, `TimeSliderChapterTitle`                                                         | None                                                                                                                                      |
+| `TimeSliderMarkers`                                                                                    | `kind`, `label`, `language`, `filter: TimeSliderMarkersElement['filter']`                                                                 |
 | `BufferingIndicator`                                                                                   | `delay`                                                                                                                                   |
 | `SeekIndicator`, `VolumeIndicator`                                                                     | `closeDelay`                                                                                                                              |
 | `StatusIndicator`                                                                                      | `actions`, `closeDelay`, `deriveCustomStatus: StatusIndicatorElement['deriveCustomStatus']`                                               |
@@ -208,6 +209,7 @@ Placement types follow upstream `PopoverElement`. Boolean props are optional; om
 - Place `Tooltip` after its trigger or set `trigger` to the trigger's ID. `TooltipGroup` shares hover timing. An empty tooltip generates its label and shortcut from an official button; its granular entry registers those generated parts. Author `TooltipLabel` and `TooltipShortcut` to style them explicitly.
 - Put `SliderPreview` inside a slider and `SliderValue type="pointer"` inside the preview. `SliderThumbnail` follows slider pointer time; `Thumbnail` displays a supplied `time`. Provide thumbnail metadata through a thumbnails text track or the `thumbnails` array. Style preview visibility with `data-pointing` and `data-dragging`.
 - `TimeSliderChapters` uses a child `<template>` for each generated chapter segment. `TimeSliderChapterTitle` belongs inside a time slider and displays the chapter at its current pointer or keyboard position. Supply a chapters text track. In Vue, populate the native template with trusted static markup via `<template v-html="chapterMarkup" />`; the template must contain exactly one HTML root element. Ordinary Vue children of a template are not its inert `content`.
+- Render `TimeSliderMarkers` inside `TimeSlider` to draw markers for text-track cues. Select tracks with `kind`, `label`, and `language`, or pass a `filter` object, predicate, or track definition to override those props. The default slot can supply a native template with one HTML root for each marker.
 - Compose `SeekIndicatorValue` inside `SeekIndicator`, `StatusIndicatorValue` inside `StatusIndicator`, and `VolumeIndicatorFill` / `VolumeIndicatorValue` inside `VolumeIndicator`. These read upstream action feedback; they do not add gestures or hotkeys themselves. `BufferingIndicator` uses `data-visible` for delayed buffering feedback.
 - Use `MediaMenuGroup` with `MediaMenuGroupLabel` for automatically linked accessible group names. Radio items belong inside `MediaMenuRadioGroup`, nested within `MediaMenuContent`. Selection fires `@value-change`; checkbox items fire `@checked-change` and leave the menu open. `MediaMenuItemIndicator` takes explicit `checked` state.
 - Compose dialog parts inside `MediaDialog`, `AlertDialog`, or `ErrorDialog`. `MediaDialogPopup` owns the dialog surface; title and description register accessible names, and `MediaDialogClose` closes the dialog. `ErrorDialog` follows the player's error state; it needs authored dialog parts and styles. Empty title, description, and close parts receive upstream translated error copy.
@@ -237,7 +239,7 @@ Import every part rendered in these snippets, then add CSS for their layout and 
 
 ### Playground component catalog
 
-Choose **UI components** in the Playground navigation to explore all 44 additions. Select a component, filter by category, search its name or entry, or use Previous / Next to step through the list. Related parts share nine interactive recipes with controls, reset, exact source, and original custom events in the event log.
+Choose **UI components** in the Playground navigation to explore all 45 additions. Select a component, filter by category, search its name or entry, or use Previous / Next to step through the list. Related parts share nine interactive recipes with controls, reset, exact source, and original custom events in the event log.
 
 The recipes include local chapter and diagnostic thumbnail fixtures, keyboard and gesture feedback, native media error/recovery, and real remote playback availability. Expand the source view for the recipe and its shared player, styles, types, and fixtures. Thumbnail images are labeled test illustrations rather than frames of the demo video; casting requires compatible devices and a provider.
 
@@ -319,6 +321,7 @@ Each entry registers only its own control and upstream dependencies. Use these p
 | `TimeSlider`             | `videojs-vue/ui/time-slider`               |
 | `TimeSliderChapterTitle` | `videojs-vue/ui/time-slider-chapter-title` |
 | `TimeSliderChapters`     | `videojs-vue/ui/time-slider-chapters`      |
+| `TimeSliderMarkers`      | `videojs-vue/ui/time-slider-markers`       |
 | `MediaTitle`             | `videojs-vue/ui/title`                     |
 | `Tooltip`                | `videojs-vue/ui/tooltip`                   |
 | `TooltipGroup`           | `videojs-vue/ui/tooltip-group`             |

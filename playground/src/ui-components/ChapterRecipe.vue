@@ -5,13 +5,19 @@ import { SliderValue } from 'videojs-vue/ui/slider-value'
 import { TimeSlider } from 'videojs-vue/ui/time-slider'
 import { TimeSliderChapterTitle } from 'videojs-vue/ui/time-slider-chapter-title'
 import { TimeSliderChapters } from 'videojs-vue/ui/time-slider-chapters'
+import { TimeSliderMarkers } from 'videojs-vue/ui/time-slider-markers'
 import { computed, useAttrs } from 'vue'
 import RecipePlayer from './RecipePlayer.vue'
 import type { UiRecipeProps } from './types'
 
-defineOptions({ inheritAttrs: false })
+defineOptions({
+  inheritAttrs: false,
+})
+
 const props = defineProps<UiRecipeProps>()
+
 const attrs = useAttrs()
+
 const settingsWithChapters = computed(() => ({
   ...props.settings,
   tracks: [
@@ -37,13 +43,18 @@ const chapterMarkup =
     :title="title"
   >
     <TimeSlider class="ui-slider">
-      <TimeSliderChapters class="ui-chapters"
-        ><template v-html="chapterMarkup"
-      /></TimeSliderChapters>
+      <TimeSliderChapters class="ui-chapters">
+        <template v-html="chapterMarkup" />
+      </TimeSliderChapters>
+      <TimeSliderMarkers
+        class="ui-chapter-markers"
+        kind="chapters"
+      />
       <SliderThumb />
-      <SliderPreview class="ui-preview"
-        ><SliderValue type="pointer" /><TimeSliderChapterTitle class="block"
-      /></SliderPreview>
+      <SliderPreview class="ui-preview">
+        <SliderValue type="pointer" />
+        <TimeSliderChapterTitle class="block" />
+      </SliderPreview>
       <TimeSliderChapterTitle class="ui-slider-current" />
     </TimeSlider>
     <p class="mt-4 text-xs opacity-70">

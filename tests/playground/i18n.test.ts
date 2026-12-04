@@ -51,9 +51,11 @@ describe('playground language preferences', () => {
     'restores %s for the interface and document language',
     async (locale, label) => {
       expect.hasAssertions()
+
       localStorage.setItem('videojs-vue:language', locale)
       const container = mountPreferences()
       await settle()
+
       expect(container.textContent).toBe(label)
       expect(document.documentElement.lang).toBe(locale)
       expect(i18n.global.locale.value).toBe(locale)
@@ -62,13 +64,17 @@ describe('playground language preferences', () => {
 
   it('falls back for an unsupported stored locale and persists subsequent changes', async () => {
     expect.hasAssertions()
+
     localStorage.setItem('videojs-vue:language', 'invalid-locale')
     const container = mountPreferences()
     await settle()
+
     expect(container.textContent).toBe('音频播放器')
     expect(document.documentElement.lang).toBe('zh-CN')
+
     container.querySelector('button')!.click()
     await settle()
+
     expect(container.textContent).toBe('오디오 플레이어')
     expect(document.documentElement.lang).toBe('ko')
     expect(localStorage.getItem('videojs-vue:language')).toBe('ko')

@@ -16,6 +16,7 @@ describe('player controls', () => {
 
   it('supports injected selectors and upstream keyboard-ready controls', async () => {
     expect.hasAssertions()
+
     const Child = defineComponent({
       setup() {
         const paused = useVideoPlayerState(state => state.paused)
@@ -38,16 +39,22 @@ describe('player controls', () => {
       ),
     )
     await settle()
+
     expect(container.querySelector('output')?.textContent).toBe('true')
+
     const button = container.querySelector('media-play-button')!
+
     expect(button.getAttribute('role')).toBe('button')
+
     button.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     await settle()
+
     expect(container.querySelector('output')?.textContent).toBe('false')
   })
 
   it('restores upstream control defaults when optional props are removed', async () => {
     expect.hasAssertions()
+
     const seekProps = shallowRef<InstanceType<typeof SeekButton>['$props']>({
       seconds: 20,
       disabled: true,
@@ -75,6 +82,7 @@ describe('player controls', () => {
     const seek = container.querySelector('media-seek-button')!
     const slider = container.querySelector('media-time-slider')!
     const hotkey = container.querySelector('media-hotkey')!
+
     expect(seek.seconds).toBe(20)
     expect(seek.disabled).toBe(true)
     expect(slider.step).toBe(10)
@@ -85,6 +93,7 @@ describe('player controls', () => {
     sliderProps.value = {}
     hotkeyProps.value = {}
     await settle()
+
     expect(seek.seconds).toBe(30)
     expect(seek.disabled).toBe(false)
     expect(slider.step).toBe(1)
@@ -95,6 +104,7 @@ describe('player controls', () => {
     sliderProps.value = { step: 10, orientation: 'vertical' }
     hotkeyProps.value = { value: 10 }
     await settle()
+
     expect(seek.seconds).toBe(20)
     expect(slider.step).toBe(10)
     expect(hotkey.value).toBe(10)
@@ -102,6 +112,7 @@ describe('player controls', () => {
 
   it('hydrates control properties and restores their upstream defaults', async () => {
     expect.hasAssertions()
+
     const settings = shallowRef<InstanceType<typeof SeekButton>['$props']>({
       seconds: 20,
     })
@@ -125,10 +136,12 @@ describe('player controls', () => {
     })
     await settle()
     const seek = container.querySelector('media-seek-button')!
+
     expect(seek.seconds).toBe(20)
 
     settings.value = {}
     await settle()
+
     expect(seek.seconds).toBe(30)
   })
 })

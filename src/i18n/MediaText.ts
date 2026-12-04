@@ -35,7 +35,10 @@ export const MediaText = defineComponent({
   setup(props, { attrs, slots }) {
     const element = shallowRef<MediaTextElement | null>(null)
     // Hydration can restore the fallback after an element has already translated.
-    onMounted(() => element.value?.requestUpdate())
+    onMounted(() => {
+      element.value?.requestUpdate()
+    })
+
     return () => {
       const fallback = getSlotText(slots['default']?.()).trim()
       return h(

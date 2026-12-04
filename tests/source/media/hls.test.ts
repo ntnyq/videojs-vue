@@ -11,6 +11,7 @@ describe('hls media adapter', () => {
 
   it('passes structured HLS sources as properties and replaces media adapters', async () => {
     expect.hasAssertions()
+
     const useHls = shallowRef(true)
     const source = shallowRef({
       src: '/stream.m3u8',
@@ -23,7 +24,6 @@ describe('hls media adapter', () => {
             default: () =>
               h(MediaContainer, null, {
                 default: () =>
-                  // oxlint-disable-next-line vitest/no-conditional-in-test
                   useHls.value
                     ? h(HlsVideo, { source: source.value })
                     : h(Video, { src: '/movie.mp4' }),
@@ -33,13 +33,18 @@ describe('hls media adapter', () => {
     )
     await settle()
     const media = container.querySelector('hlsjs-video')!
+
     expect(media.getAttribute('source')).toBeNull()
     expect(media.source?.src).toBe('/stream.m3u8')
+
     source.value = { src: '/other.m3u8', preferPlayback: 'native' }
     await settle()
+
     expect(media.source?.src).toBe('/other.m3u8')
+
     useHls.value = false
     await settle()
+
     expect(container.querySelector('hlsjs-video')).toBeNull()
     expect(container.querySelector('video')?.getAttribute('src')).toBe(
       '/movie.mp4',
@@ -48,6 +53,7 @@ describe('hls media adapter', () => {
 
   it('keeps bound adapter settings in upstream state after metadata arrives', async () => {
     expect.hasAssertions()
+
     const player = shallowRef<VideoPlayerHandle | null>(null)
     const { container } = mount(
       defineComponent(
@@ -65,6 +71,7 @@ describe('hls media adapter', () => {
     const media = container.querySelector('hlsjs-video')!
     media.dispatchEvent(new Event('loadedmetadata'))
     await settle()
+
     expect(media.volume).toBe(0.4)
     expect(player.value!.store!.volume).toBe(0.4)
     expect(player.value!.store!.muted).toBe(true)

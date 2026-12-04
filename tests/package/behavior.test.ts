@@ -1,4 +1,5 @@
 import { VideoPlayer } from 'videojs-vue'
+import { AudioPlayer } from 'videojs-vue/audio'
 import {
   useAudioPlayerActions,
   useAudioPlayerState,
@@ -7,6 +8,7 @@ import { AudioPlayerRoot, Audio } from 'videojs-vue/audio/core'
 import type { AudioPlayerHandle } from 'videojs-vue/audio/core'
 import { AudioPlayer as DefaultAudioPlayer } from 'videojs-vue/audio/default'
 import { AudioPlayer as NeutralAudioPlayer } from 'videojs-vue/audio/neutral'
+import { LiveVideoPlayer } from 'videojs-vue/live'
 import {
   useLiveVideoPlayerActions,
   useLiveVideoPlayerState,
@@ -25,6 +27,7 @@ import {
 import { VideoPlayerRoot, Video } from 'videojs-vue/video/core'
 import type { VideoPlayerHandle } from 'videojs-vue/video/core'
 import { VideoPlayer as DefaultVideoPlayer } from 'videojs-vue/video/default'
+import { VideoPlayer as LegacyVideoPlayer } from 'videojs-vue/video/legacy'
 import { VideoPlayer as NeutralVideoPlayer } from 'videojs-vue/video/neutral'
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { defineComponent, h, KeepAlive, shallowRef } from 'vue'
@@ -37,6 +40,7 @@ describe('published package', () => {
 
   it('exposes selection actions from the built player and composables', async () => {
     expect.hasAssertions()
+
     const player = shallowRef<VideoPlayerHandle | null>(null)
     let actions: ReturnType<typeof useVideoPlayerActions> | undefined
     const { container } = mount(
@@ -54,10 +58,14 @@ describe('published package', () => {
     await settle()
     actions!.selectVideoRendition('1080p')
     player.value!.selectAudioTrack('zh')
+
     expect(videoRenditions.selectedIndex).toBe(1)
     expect(tracks[1]!.enabled).toBe(true)
+
     player.value!.selectVideoRendition('auto')
+
     expect(videoRenditions.selectedIndex).toBe(-1)
+
     expectTypeOf(actions!.selectVideoRendition).parameters.toEqualTypeOf<
       [id: string]
     >()
@@ -66,8 +74,9 @@ describe('published package', () => {
     >()
   })
 
-  it('keeps fixed skin and exposed handle types', () => {
+  it('keeps video skin and exposed handle types', () => {
     expect.assertions(0)
+
     h(CompatVideoPlayer, { skin: 'compat' })
     // @ts-expect-error A fixed compat player cannot select the default skin.
     h(CompatVideoPlayer, { skin: 'default' })
@@ -75,6 +84,11 @@ describe('published package', () => {
     h(DefaultVideoPlayer, { skin: 'compat' })
     // @ts-expect-error The aggregate player still selects default or neutral.
     h(VideoPlayer, { skin: 'compat' })
+    // @ts-expect-error A fixed neutral player cannot select the default skin.
+    h(NeutralVideoPlayer, { skin: 'default' })
+    // @ts-expect-error The legacy player cannot select a modern skin.
+    h(LegacyVideoPlayer, { skin: 'neutral' })
+
     expectTypeOf<
       InstanceType<typeof VideoPlayer>['$props']['skin']
     >().toEqualTypeOf<'default' | 'neutral' | undefined>()
@@ -84,16 +98,18 @@ describe('published package', () => {
     expectTypeOf<
       InstanceType<typeof CompatVideoPlayer>
     >().toExtend<VideoPlayerHandle>()
-    // @ts-expect-error The fixed live player only includes its default skin.
-    h(DefaultLiveVideoPlayer, { skin: 'neutral' })
     expectTypeOf<
-      InstanceType<typeof DefaultLiveVideoPlayer>
-    >().toExtend<LiveVideoPlayerHandle>()
+      InstanceType<typeof LegacyVideoPlayer>['$props']['skin']
+    >().toEqualTypeOf<'legacy' | undefined>()
+    expectTypeOf<
+      InstanceType<typeof LegacyVideoPlayer>
+    >().toExtend<VideoPlayerHandle>()
+
     expectTypeOf<VideoMediaComponent>().toEqualTypeOf<typeof Video>()
+
     // @ts-expect-error A fixed default player cannot select a neutral skin.
     h(DefaultVideoPlayer, { skin: 'neutral' })
-    // @ts-expect-error A fixed neutral audio player cannot select the default skin.
-    h(NeutralAudioPlayer, { skin: 'default' })
+
     expectTypeOf<
       InstanceType<typeof DefaultVideoPlayer>['$props']['skin']
     >().toEqualTypeOf<'default' | undefined>()
@@ -101,17 +117,62 @@ describe('published package', () => {
       InstanceType<typeof NeutralVideoPlayer>['$props']['skin']
     >().toEqualTypeOf<'neutral' | undefined>()
     expectTypeOf<
+      InstanceType<typeof DefaultVideoPlayer>
+    >().toExtend<VideoPlayerHandle>()
+  })
+
+  it('keeps audio skin and exposed handle types', () => {
+    expect.assertions(0)
+
+    h(AudioPlayer, { skin: 'neutral' })
+    // @ts-expect-error The aggregate player only accepts default and neutral.
+    h(AudioPlayer, { skin: 'compat' })
+    // @ts-expect-error The fixed default player cannot select the neutral skin.
+    h(DefaultAudioPlayer, { skin: 'neutral' })
+    // @ts-expect-error The fixed neutral player cannot select the default skin.
+    h(NeutralAudioPlayer, { skin: 'default' })
+
+    expectTypeOf<
+      InstanceType<typeof AudioPlayer>['$props']['skin']
+    >().toEqualTypeOf<'default' | 'neutral' | undefined>()
+    expectTypeOf<
       InstanceType<typeof DefaultAudioPlayer>['$props']['skin']
     >().toEqualTypeOf<'default' | undefined>()
     expectTypeOf<
       InstanceType<typeof NeutralAudioPlayer>['$props']['skin']
     >().toEqualTypeOf<'neutral' | undefined>()
     expectTypeOf<
-      InstanceType<typeof DefaultVideoPlayer>
-    >().toExtend<VideoPlayerHandle>()
-    expectTypeOf<
-      InstanceType<typeof DefaultAudioPlayer>
+      | InstanceType<typeof AudioPlayer>
+      | InstanceType<typeof DefaultAudioPlayer>
+      | InstanceType<typeof NeutralAudioPlayer>
     >().toExtend<AudioPlayerHandle>()
+  })
+
+  it('keeps live video skin and exposed handle types', () => {
+    expect.assertions(0)
+
+    h(LiveVideoPlayer, { skin: 'neutral' })
+    // @ts-expect-error The aggregate player only accepts default and neutral.
+    h(LiveVideoPlayer, { skin: 'compat' })
+    // @ts-expect-error The fixed default player cannot select the neutral skin.
+    h(DefaultLiveVideoPlayer, { skin: 'neutral' })
+    // @ts-expect-error The fixed neutral player cannot select the default skin.
+    h(NeutralLiveVideoPlayer, { skin: 'default' })
+
+    expectTypeOf<
+      InstanceType<typeof LiveVideoPlayer>['$props']['skin']
+    >().toEqualTypeOf<'default' | 'neutral' | undefined>()
+    expectTypeOf<
+      InstanceType<typeof DefaultLiveVideoPlayer>['$props']['skin']
+    >().toEqualTypeOf<'default' | undefined>()
+    expectTypeOf<
+      InstanceType<typeof NeutralLiveVideoPlayer>['$props']['skin']
+    >().toEqualTypeOf<'neutral' | undefined>()
+    expectTypeOf<
+      | InstanceType<typeof LiveVideoPlayer>
+      | InstanceType<typeof DefaultLiveVideoPlayer>
+      | InstanceType<typeof NeutralLiveVideoPlayer>
+    >().toExtend<LiveVideoPlayerHandle>()
   })
 
   describe.each<{
@@ -151,6 +212,7 @@ describe('published package', () => {
   ])('$name cross-entry context', ({ Root, Media, state, actions }) => {
     it('shares injected state and commands with media binding and cleans up', async () => {
       expect.hasAssertions()
+
       const player = shallowRef<
         VideoPlayerHandle | AudioPlayerHandle | LiveVideoPlayerHandle | null
       >(null)
@@ -182,14 +244,19 @@ describe('published package', () => {
         ),
       )
       await settle()
+
       expect(player.value?.media).toBe(container.querySelector('video, audio'))
       expect(container.querySelector('button')?.textContent).toBe('true')
+
       container.querySelector('button')?.click()
       await settle()
+
       expect(container.querySelector('button')?.textContent).toBe('false')
+
       const handle = player.value!
       unmount()
       disposals.pop()
+
       expect(handle.store).toBeNull()
       expect(handle.media).toBeNull()
     })
@@ -226,6 +293,7 @@ describe('published package', () => {
   ])('$name published component', ({ Player, tag }) => {
     it('forwards events, props, slots and handles through KeepAlive and disposal', async () => {
       expect.hasAssertions()
+
       const player = shallowRef<
         VideoPlayerHandle | AudioPlayerHandle | LiveVideoPlayerHandle | null
       >(null)
@@ -239,7 +307,6 @@ describe('published package', () => {
           () => () =>
             h(KeepAlive, null, {
               default: () =>
-                // oxlint-disable-next-line vitest/no-conditional-in-test
                 visible.value
                   ? h(
                       Player,
@@ -263,36 +330,51 @@ describe('published package', () => {
       await settle()
       const handle = player.value!
       const media = handle.media!
+
       expect(handle.store?.title).toBe('Published')
       expect(media.volume).toBe(0.4)
       expect(container.querySelector(`${tag} img`)?.getAttribute('slot')).toBe(
         'poster',
       )
+
       volume.value = 0.7
       await settle()
+
       expect(media.volume).toBe(0.7)
+
       media.volume = 0.2
       await settle()
+
       expect(updated).toHaveBeenLastCalledWith(0.2)
+
       const event = new Event('play')
       media.dispatchEvent(event)
+
       expect(played).toHaveBeenCalledWith(event)
+
       await handle.play()
       visible.value = false
       await settle()
+
       expect(media.paused).toBe(true)
       expect(handle.store).toBeNull()
+
       await reconnectPlayer(() => {
         visible.value = true
       })
+
       expect(handle.store).not.toBeNull()
       expect(handle.store?.target?.container?.isConnected).toBe(true)
       expect(ready).toHaveBeenCalledTimes(2)
+
       unmount()
       disposals.pop()
+
       expect(handle.store).toBeNull()
+
       played.mockClear()
       media.dispatchEvent(event)
+
       expect(played).not.toHaveBeenCalled()
     })
   })

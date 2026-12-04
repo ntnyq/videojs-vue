@@ -13,12 +13,41 @@ import type { AudioPlayerHandle } from './types'
  */
 export type AudioMediaComponent = typeof Audio
 
-export function createAudioPlayer<Skin extends 'default' | 'neutral'>(
+type AudioSkin = 'default' | 'neutral'
+
+type BaseAudioPlayer = ReturnType<typeof createBaseAudioPlayer>
+
+/**
+ * Retains Vue's component options while exposing the player handle and bound skins on the instance.
+ */
+export type PlayerComponent<Skin extends AudioSkin> = Omit<
+  BaseAudioPlayer,
+  never
+> &
+  (new () => InstanceType<BaseAudioPlayer> &
+    AudioPlayerHandle & {
+      $props: { skin?: Skin }
+    })
+
+export function createAudioPlayer<Skin extends AudioSkin>(
+  componentName: string,
+  skins: Record<Skin, Component>,
+  initialSkin: NoInfer<Skin>,
+): PlayerComponent<Skin> {
+  const component: Omit<BaseAudioPlayer, never> = createBaseAudioPlayer(
+    componentName,
+    skins,
+    initialSkin,
+  )
+  return component as PlayerComponent<Skin>
+}
+
+function createBaseAudioPlayer<Skin extends AudioSkin>(
   componentName: string,
   skins: Record<Skin, Component>,
   initialSkin: NoInfer<Skin>,
 ) {
-  const component = defineComponent({
+  return defineComponent({
     name: componentName,
     inheritAttrs: false,
     props: {
@@ -27,11 +56,11 @@ export function createAudioPlayer<Skin extends 'default' | 'neutral'>(
       poster: String,
       media: {
         type: Object as PropType<AudioMediaComponent>,
-        default: () => Audio,
+        default: (): AudioMediaComponent => Audio,
       },
       skin: {
-        type: String as PropType<'default' | 'neutral'>,
-        default: initialSkin as 'default' | 'neutral',
+        type: String as PropType<AudioSkin>,
+        default: initialSkin as AudioSkin,
       },
     },
     emits: audioPlayerEmits,
@@ -101,11 +130,4 @@ export function createAudioPlayer<Skin extends 'default' | 'neutral'>(
         )
     },
   })
-
-  // Vue cannot infer generic runtime props or expose() handles.
-  // Replace the constructor signature so callers see only bound skin keys.
-  type Instance = InstanceType<typeof component> & AudioPlayerHandle
-  return component as unknown as Omit<typeof component, never> & {
-    new (): Instance & { $props: { skin?: Skin } }
-  }
 }
