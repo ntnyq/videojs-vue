@@ -8,8 +8,6 @@ import { createExampleCode } from '../../playground/src/lib/createExampleCode'
 
 describe('playground event log', () => {
   it('bounds retained entries without reusing identifiers after clearing', () => {
-    expect.hasAssertions()
-
     const log = useEventLog()
     for (let index = 0; index < LOG_LIMIT + 3; index++) {
       log.record('event', 'play', { index })
@@ -28,8 +26,6 @@ describe('playground event log', () => {
   })
 
   it('pauses recording and makes noisy events opt-in', () => {
-    expect.hasAssertions()
-
     const log = useEventLog()
     log.record('event', 'timeupdate')
 
@@ -51,8 +47,6 @@ describe('playground event log', () => {
   })
 
   it('combines kind and payload filters while retaining unfiltered history', () => {
-    expect.hasAssertions()
-
     const log = useEventLog()
     const payload = { volume: 0.35 }
     log.record('event', 'volumechange', payload)
@@ -79,8 +73,6 @@ describe('playground event log', () => {
 
 describe('copyable playground examples', () => {
   it.each(EXAMPLES)('generates a compilable Vue SFC for $id', ({ id }) => {
-    expect.hasAssertions()
-
     const code = createExampleCode(id, createConfig(id), 'composable')
     const { descriptor, errors } = parse(code)
 
@@ -97,8 +89,6 @@ describe('copyable playground examples', () => {
   })
 
   it('includes independent caption and speed menus in the copyable captions demo', () => {
-    expect.hasAssertions()
-
     const code = createExampleCode(
       'captions',
       createConfig('captions'),
@@ -112,8 +102,6 @@ describe('copyable playground examples', () => {
   })
 
   it('generates the independent audio API without video options', () => {
-    expect.hasAssertions()
-
     const code = createExampleCode('audio', createConfig('audio'), 'composable')
 
     expect(code).toContain("from 'videojs-vue/audio'")
@@ -127,8 +115,6 @@ describe('copyable playground examples', () => {
   })
 
   it('generates live APIs and omits unsupported playback speed bindings', () => {
-    expect.hasAssertions()
-
     const code = createExampleCode('live', createConfig('live'), 'composable')
 
     expect(code).toContain("from 'videojs-vue/live'")
@@ -143,8 +129,6 @@ describe('copyable playground examples', () => {
   })
 
   it('escapes user-provided script delimiters and reflects the selected action target', () => {
-    expect.hasAssertions()
-
     const config = createConfig('hls')
     config.src = 'https://example.com/</script><script>alert(1)</script>.m3u8'
     config.volume = 0.25
@@ -161,8 +145,6 @@ describe('copyable playground examples', () => {
 
 describe('playground lifecycle', () => {
   it('clears the previous source error when resetting parameters restores the default URL', () => {
-    expect.hasAssertions()
-
     const scope = effectScope()
     const lab = scope.run(() => usePlayground())!
     lab.updateConfig('src', '/missing-video.mp4')
@@ -181,8 +163,6 @@ describe('playground lifecycle', () => {
   })
 
   it('restores only parameters without remounting or changing the active view', () => {
-    expect.hasAssertions()
-
     const scope = effectScope()
     const lab = scope.run(() => usePlayground())!
     lab.selectExample('captions')
@@ -205,8 +185,6 @@ describe('playground lifecycle', () => {
   })
 
   it('provides two selectable subtitle languages in the captions demo and respects disabling tracks', () => {
-    expect.hasAssertions()
-
     const scope = effectScope()
     const lab = scope.run(() => usePlayground())!
     lab.selectExample('captions')
@@ -224,8 +202,6 @@ describe('playground lifecycle', () => {
   })
 
   it('starts with video and switches audio back to the last video example', () => {
-    expect.hasAssertions()
-
     const scope = effectScope()
     const lab = scope.run(() => usePlayground())!
 
@@ -273,8 +249,6 @@ describe('playground lifecycle', () => {
   })
 
   it('resets changed props when moving between media examples', () => {
-    expect.hasAssertions()
-
     const scope = effectScope()
     const lab = scope.run(() => usePlayground())!
     lab.updateConfig('volume', 0.2)
@@ -298,8 +272,6 @@ describe('playground lifecycle', () => {
   })
 
   it('captures unavailable-player command failures without rejecting to the UI', async () => {
-    expect.hasAssertions()
-
     const scope = effectScope()
     const lab = scope.run(() => usePlayground())!
 

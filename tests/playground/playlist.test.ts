@@ -53,8 +53,6 @@ describe('playlist recipe', () => {
   })
 
   it('preserves paused and playing intent across manual selections', async () => {
-    expect.hasAssertions()
-
     const { playlist, media } = setup()
     const play = vi.spyOn(media, 'play')
     await playlist.select(0)
@@ -83,8 +81,6 @@ describe('playlist recipe', () => {
   })
 
   it('advances once on ended, stops at the end and optionally loops the list', async () => {
-    expect.hasAssertions()
-
     const { playlist, media } = setup()
     const play = vi.spyOn(media, 'play')
     await playlist.select(0)
@@ -117,8 +113,6 @@ describe('playlist recipe', () => {
   })
 
   it('aborts obsolete requests and ignores results from a resolver that ignores abort', async () => {
-    expect.hasAssertions()
-
     const requests: { signal: AbortSignal; resolve: (src: string) => void }[] =
       []
     const { playlist, media } = setup({
@@ -151,8 +145,6 @@ describe('playlist recipe', () => {
   })
 
   it('ignores stale metadata, ended, media errors and play rejections', async () => {
-    expect.hasAssertions()
-
     const { playlist, media } = setup()
     const pendingPlay = deferred<undefined>()
     const play = vi
@@ -174,8 +166,6 @@ describe('playlist recipe', () => {
   })
 
   it('surfaces resolver, playback and media failures without skipping items', async () => {
-    expect.hasAssertions()
-
     const resolveSource = vi
       .fn()
       .mockRejectedValueOnce(new Error('URL expired'))
@@ -210,8 +200,6 @@ describe('playlist recipe', () => {
   })
 
   it('cancels pending work on scope disposal and rejects later selections', async () => {
-    expect.hasAssertions()
-
     const request = deferred<string>()
     let signal: AbortSignal | undefined
     const { playlist, media, scope } = setup({
@@ -235,8 +223,6 @@ describe('playlist recipe', () => {
   })
 
   it('handles empty lists, invalid indexes, one-item loops and empty sources', async () => {
-    expect.hasAssertions()
-
     const { playlist: empty } = setup({ items: [] })
     await empty.select(0)
 
@@ -266,8 +252,6 @@ describe('playlist recipe', () => {
   })
 
   it('counts down once, advances on expiry and preserves playback intent', async () => {
-    expect.hasAssertions()
-
     vi.useFakeTimers()
     const { playlist, media } = setup({ advanceDelay: 5 })
     await playlist.select(0)
@@ -331,8 +315,6 @@ describe('playlist recipe', () => {
     ],
     ['dispose', ({ scope }) => scope.stop(), 0],
   ])('cancels the next-up timer on %s', async (_, action, expectedIndex) => {
-    expect.hasAssertions()
-
     vi.useFakeTimers()
     const state = setup({ advanceDelay: 5 })
     const { playlist } = state
@@ -351,8 +333,6 @@ describe('playlist recipe', () => {
   })
 
   it('stays on the current item with auto advance disabled, but permits manual next', async () => {
-    expect.hasAssertions()
-
     const { playlist } = setup({ advanceDelay: 5 })
     await playlist.select(0)
     const token = playlist.session.value!.version
@@ -369,8 +349,6 @@ describe('playlist recipe', () => {
   })
 
   it('visits each shuffled item once and navigates backward in the same order', async () => {
-    expect.hasAssertions()
-
     vi.spyOn(Math, 'random').mockReturnValue(0)
     const { playlist } = setup()
     await playlist.select(1)
@@ -408,8 +386,6 @@ describe('playlist recipe', () => {
   })
 
   it('cleans up a countdown when the entire queue is cancelled', async () => {
-    expect.hasAssertions()
-
     vi.useFakeTimers()
     const { playlist } = setup({ advanceDelay: 5 })
     await playlist.select(0)
@@ -425,8 +401,6 @@ describe('playlist recipe', () => {
   })
 
   it('can replay and schedule again after cancelling an ended item countdown', async () => {
-    expect.hasAssertions()
-
     vi.useFakeTimers()
     const { playlist } = setup({ advanceDelay: 5 })
     await playlist.select(0)

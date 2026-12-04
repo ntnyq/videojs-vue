@@ -30,8 +30,6 @@ describe('compound UI bindings', () => {
   afterEach(cleanup)
 
   it('uses upstream menu groups, checkbox and radio selection with original events', async () => {
-    expect.hasAssertions()
-
     const onChecked = vi.fn()
     const onValue = vi.fn()
     const disabled = shallowRef(false)
@@ -122,8 +120,6 @@ describe('compound UI bindings', () => {
   })
 
   it('connects dialog labels and closes through the official close control', async () => {
-    expect.hasAssertions()
-
     const onOpen = vi.fn()
     const { container } = mount(
       defineComponent(() => () => [
@@ -177,8 +173,6 @@ describe('compound UI bindings', () => {
   })
 
   it('passes object properties intact and restores defaults after removing props', async () => {
-    expect.hasAssertions()
-
     const thumbnailProps = shallowRef<InstanceType<typeof Thumbnail>['$props']>(
       {
         time: 12,
@@ -251,8 +245,6 @@ describe('compound UI bindings', () => {
   })
 
   it('forwards time slider marker filters as properties and clears removed filters', async () => {
-    expect.hasAssertions()
-
     const trackFilter = { label: 'ads' }
     const filter = shallowRef<TimeSliderMarkersElement['filter']>(trackFilter)
     const { container } = mount(
@@ -279,8 +271,6 @@ describe('compound UI bindings', () => {
   })
 
   it('preserves callback identity and exposes omitted upstream control options', async () => {
-    expect.hasAssertions()
-
     const deriveCustomStatus = vi.fn(() => null)
     const indicatorProps = shallowRef<
       InstanceType<typeof StatusIndicator>['$props']

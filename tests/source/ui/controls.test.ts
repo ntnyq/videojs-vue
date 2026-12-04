@@ -15,8 +15,6 @@ describe('player controls', () => {
   afterEach(cleanup)
 
   it('supports injected selectors and upstream keyboard-ready controls', async () => {
-    expect.hasAssertions()
-
     const Child = defineComponent({
       setup() {
         const paused = useVideoPlayerState(state => state.paused)
@@ -53,8 +51,6 @@ describe('player controls', () => {
   })
 
   it('restores upstream control defaults when optional props are removed', async () => {
-    expect.hasAssertions()
-
     const seekProps = shallowRef<InstanceType<typeof SeekButton>['$props']>({
       seconds: 20,
       disabled: true,
@@ -111,8 +107,6 @@ describe('player controls', () => {
   })
 
   it('hydrates control properties and restores their upstream defaults', async () => {
-    expect.hasAssertions()
-
     const settings = shallowRef<InstanceType<typeof SeekButton>['$props']>({
       seconds: 20,
     })

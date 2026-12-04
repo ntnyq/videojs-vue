@@ -14,8 +14,6 @@ describe('audio player component', () => {
   afterEach(cleanup)
 
   it('keeps real upstream state types', () => {
-    expect.assertions(0)
-
     expectTypeOf<
       InstanceType<typeof AudioPlayer>
     >().toExtend<AudioPlayerHandle>()
@@ -26,7 +24,6 @@ describe('audio player component', () => {
   })
 
   it('registers only the audio preset and skins', () => {
-    expect.hasAssertions()
     expect(customElements.get('audio-player')).toBeDefined()
     expect(customElements.get('audio-skin')).toBeDefined()
     expect(customElements.get('audio-neutral-skin')).toBeDefined()
@@ -36,8 +33,6 @@ describe('audio player component', () => {
   })
 
   it('registers elements, attaches native media, forwards original events and exposes actions', async () => {
-    expect.hasAssertions()
-
     const player = shallowRef<AudioPlayerHandle | null>(null)
     const ready = vi.fn()
     const played = vi.fn()
@@ -91,8 +86,6 @@ describe('audio player component', () => {
   })
 
   it('updates props and confirms settings without a feedback loop', async () => {
-    expect.hasAssertions()
-
     const src = shallowRef('/first.mp3')
     const volume = shallowRef(0.5)
     const muted = shallowRef(false)
@@ -141,8 +134,6 @@ describe('audio player component', () => {
   })
 
   it('preserves skin sizing with styles and maps supported poster slots', async () => {
-    expect.hasAssertions()
-
     const { container } = mount(
       defineComponent(
         () => () =>
@@ -164,8 +155,6 @@ describe('audio player component', () => {
   })
 
   it('provides audio state and actions to descendants and forwards source children', async () => {
-    expect.hasAssertions()
-
     const rootPlayed = vi.fn()
     const mediaPlayed = vi.fn()
     const Controls = defineComponent({
@@ -217,8 +206,6 @@ describe('audio player component', () => {
   })
 
   it('switches skins and forwards native source children without duplicate listeners', async () => {
-    expect.hasAssertions()
-
     const skin = shallowRef<'default' | 'neutral'>('default')
     const player = shallowRef<AudioPlayerHandle | null>(null)
     const played = vi.fn()

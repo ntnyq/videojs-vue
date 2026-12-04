@@ -84,8 +84,6 @@ describe('player contracts', () => {
     },
   ])('$name', ({ Player, Root, Media, Skin, tag }) => {
     it('retains individually cached controls until their actual eviction', async () => {
-      expect.hasAssertions()
-
       const Panel = defineComponent(() => () => h('div', [h(PlayButton)]))
       const Other = defineComponent(() => () => h('p', 'Other panel'))
       const Third = defineComponent(() => () => h('p', 'Third panel'))
@@ -147,8 +145,6 @@ describe('player contracts', () => {
     })
 
     it('retains individually cached skins and their shadow controls', async () => {
-      expect.hasAssertions()
-
       const CachedSkin = defineComponent(
         () => () =>
           h(Skin, null, {
@@ -198,8 +194,6 @@ describe('player contracts', () => {
     })
 
     it('pauses and unregisters independently cached media, then restores it without autoplay', async () => {
-      expect.hasAssertions()
-
       const visible = shallowRef(true)
       const volume = shallowRef(0.4)
       const played = vi.fn()
@@ -266,8 +260,6 @@ describe('player contracts', () => {
     it.each(['immediate', 'after removal'])(
       'applies settings to replacement media %s before the upstream target catches up',
       async mode => {
-        expect.hasAssertions()
-
         const revision = shallowRef<number | null>(0)
         const errors: unknown[] = []
         const player = shallowRef<
@@ -330,8 +322,6 @@ describe('player contracts', () => {
     it.each(['packaged', 'composed'])(
       'keeps %s controls and metadata live after a long cache',
       async mode => {
-        expect.hasAssertions()
-
         const visible = shallowRef(true)
         const title = shallowRef('Before')
         const player = shallowRef<
@@ -409,8 +399,6 @@ describe('player contracts', () => {
     )
 
     it('preserves mute when relinquishing the binding, then accepts explicit values', async () => {
-      expect.hasAssertions()
-
       const muted = shallowRef<boolean | undefined>(true)
       const player = shallowRef<
         VideoPlayerHandle | AudioPlayerHandle | LiveVideoPlayerHandle | null
@@ -443,8 +431,6 @@ describe('player contracts', () => {
     })
 
     it('forwards nested keyed fragment posters and preserves identity when reordered', async () => {
-      expect.hasAssertions()
-
       const items = shallowRef(['first', 'second'])
       const { container } = mount(
         defineComponent(
@@ -480,8 +466,6 @@ describe('player contracts', () => {
     })
 
     it('hydrates muted media and fragment posters without losing their state', async () => {
-      expect.hasAssertions()
-
       const muted = shallowRef<boolean | undefined>(true)
       const player = shallowRef<
         VideoPlayerHandle | AudioPlayerHandle | LiveVideoPlayerHandle | null
@@ -527,8 +511,6 @@ describe('player contracts', () => {
   })
 
   it('forwards fragment thumbnails', async () => {
-    expect.hasAssertions()
-
     const { container } = mount(
       defineComponent(
         () => () =>
@@ -546,8 +528,6 @@ describe('player contracts', () => {
   })
 
   it('preserves HLS mute when its binding is removed', async () => {
-    expect.hasAssertions()
-
     const muted = shallowRef<boolean | undefined>(true)
     const player = shallowRef<VideoPlayerHandle | null>(null)
     mount(
@@ -565,8 +545,6 @@ describe('player contracts', () => {
   })
 
   it('preserves added shadow controls and disposes removed ones', async () => {
-    expect.hasAssertions()
-
     const content = shallowRef<Component>(VideoPlayer)
     const { container, unmount } = mount(
       defineComponent(
@@ -612,8 +590,6 @@ describe('player contracts', () => {
   })
 
   it('destroys a cached player and its shadow controls when evicted', async () => {
-    expect.hasAssertions()
-
     const content = shallowRef<Component>(VideoPlayer)
     const { container } = mount(
       defineComponent(

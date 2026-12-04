@@ -30,8 +30,6 @@ describe('media export recipe', () => {
   })
 
   it('downloads a fetched file and reports HTTP/body errors', async () => {
-    expect.hasAssertions()
-
     const { mediaExport, save } = setup()
     const blob = new Blob(['video'])
     const fetchFile = vi
@@ -62,8 +60,6 @@ describe('media export recipe', () => {
   })
 
   it('cancels body reads and ignores late results after disposal', async () => {
-    expect.hasAssertions()
-
     const { mediaExport, save, scope } = setup()
     let resolveBlob: (blob: Blob) => void = vi.fn()
     const body = new Promise<Blob>(resolve => {
@@ -87,8 +83,6 @@ describe('media export recipe', () => {
   })
 
   it('discards late frame encodes after cancel and preserves a newer task', async () => {
-    expect.hasAssertions()
-
     const { mediaExport, save, media } = setup()
     let resolveFrame: (blob: Blob) => void = vi.fn()
     const frame = new Promise<Blob>(resolve => {

@@ -8,8 +8,6 @@ describe('audio server rendering', () => {
   it.each(['default', 'neutral'] as const)(
     'renders the %s skin without browser globals',
     async skin => {
-      expect.hasAssertions()
-
       const html = await renderToString(
         createSSRApp(() =>
           h(AudioPlayer, {

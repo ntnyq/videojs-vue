@@ -35,8 +35,6 @@ const require = createRequire(import.meta.url)
 
 describe('published API names and paths', () => {
   it('aligns optional HLS peers and workspace consumers with the upstream requirement', () => {
-    expect.hasAssertions()
-
     const required = upstreamPackage.peerDependencies['@videojs/hlsjs-video']
 
     expect(packageJson.peerDependencies['@videojs/hlsjs-video']).toBe(
@@ -62,8 +60,6 @@ describe('published API names and paths', () => {
     'docs/guide/overview.md',
     'docs/guide/troubleshooting.md',
   ])('documents a compatible HLS installation in %s', async file => {
-    expect.hasAssertions()
-
     const text = await readFile(
       new URL(`../../${file}`, import.meta.url),
       'utf8',
@@ -75,8 +71,6 @@ describe('published API names and paths', () => {
   })
 
   it('covers every UI entry in the installed upstream version', async () => {
-    expect.hasAssertions()
-
     const upstream = await readdir(
       path.dirname(require.resolve('@videojs/html/ui/play-button')),
     )
@@ -98,8 +92,6 @@ describe('published API names and paths', () => {
   )(
     'shares the %s component between granular and aggregate entries',
     async entry => {
-      expect.hasAssertions()
-
       const granular: Record<string, unknown> = await import(
         `videojs-vue/${entry}`
       )
@@ -113,7 +105,6 @@ describe('published API names and paths', () => {
   )
 
   it('shares captions and playback rate controls across aggregate and granular entries', () => {
-    expect.hasAssertions()
     expect(AggregateCaptionsRadioGroup).toBe(CaptionsRadioGroup)
     expect(AggregatePlaybackRateButton).toBe(PlaybackRateButton)
     expect(AggregatePlaybackRateRadioGroup).toBe(PlaybackRateRadioGroup)
@@ -124,7 +115,6 @@ describe('published API names and paths', () => {
   })
 
   it('exports SSR-safe media utilities from their standalone entry', async () => {
-    expect.hasAssertions()
     expect(globalThis).not.toHaveProperty('document')
     expect(downloadMedia).toBeTypeOf('function')
     await expect(captureVideoFrame(null)).rejects.toThrow('native video')
@@ -139,7 +129,6 @@ describe('published API names and paths', () => {
   })
 
   it('shares the explicit video and live APIs across aggregate and granular entries', () => {
-    expect.hasAssertions()
     expect(video.VideoPlayerRoot).toBe(videoCore.VideoPlayerRoot)
     expect(video.VideoPlayerRoot.name).toBe('VideoPlayerRoot')
     expect(video.useVideoPlayerState).toBe(videoComposables.useVideoPlayerState)
@@ -159,8 +148,6 @@ describe('published API names and paths', () => {
   })
 
   it('preserves store, exposed handle, and ready event types', () => {
-    expect.assertions(0)
-
     expectTypeOf<video.VideoPlayerStore>().toEqualTypeOf<UpstreamVideoPlayerStore>()
     expectTypeOf<live.LiveVideoPlayerStore>().toEqualTypeOf<UpstreamLiveVideoPlayerStore>()
     expectTypeOf<video.VideoPlayerHandle>().toEqualTypeOf<videoCore.VideoPlayerHandle>()
@@ -188,8 +175,6 @@ describe('published API names and paths', () => {
   })
 
   it('does not export historical type aliases', () => {
-    expect.assertions(0)
-
     // Each missing alias must produce its own compiler error.
     expectTypeOf<
       [
@@ -265,15 +250,12 @@ describe('published API names and paths', () => {
     'skins/legacy',
     'skins/legacy.css',
   ])('rejects the removed %s package path', entry => {
-    expect.hasAssertions()
     expect(() => require.resolve(`videojs-vue/${entry}`)).toThrow(
       expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
     )
   })
 
   it('publishes the legacy stylesheet under the video namespace', async () => {
-    expect.hasAssertions()
-
     const css = await readFile(
       require.resolve('videojs-vue/video/skins/legacy.css'),
       'utf8',

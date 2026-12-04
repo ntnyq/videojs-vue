@@ -54,8 +54,6 @@ describe('live video player', () => {
   afterEach(cleanup)
 
   it('exposes only supported live capabilities and keeps upstream state types', () => {
-    expect.assertions(0)
-
     expectTypeOf<
       InstanceType<typeof LiveVideoPlayer>
     >().toExtend<LiveVideoPlayerHandle>()
@@ -80,8 +78,6 @@ describe('live video player', () => {
   it.each(['default', 'neutral'] as const)(
     'connects HLS to the %s live skin and synchronizes settings',
     async skin => {
-      expect.hasAssertions()
-
       const player = shallowRef<LiveVideoPlayerHandle | null>(null)
       const volume = shallowRef(0.4)
       const muted = shallowRef(true)
@@ -145,8 +141,6 @@ describe('live video player', () => {
   )
 
   it('subscribes to live state and returns to the latest seekable end after the window moves', async () => {
-    expect.hasAssertions()
-
     const player = shallowRef<LiveVideoPlayerHandle | null>(null)
     let readWindow: () => number | undefined = () =>
       player.value?.store?.targetLiveWindow
@@ -232,8 +226,6 @@ describe('live video player', () => {
   })
 
   it('retains cached HLS, releases subscriptions while inactive, and destroys it on eviction', async () => {
-    expect.hasAssertions()
-
     const player = shallowRef<LiveVideoPlayerHandle | null>(null)
     const visible = shallowRef(true)
     let readWindow: () => number | undefined = () =>
@@ -309,8 +301,6 @@ describe('live video player', () => {
   })
 
   it('rebinds external action and state targets and preserves playback rejection causes', async () => {
-    expect.hasAssertions()
-
     const first = shallowRef<LiveVideoPlayerHandle | null>(null)
     const second = shallowRef<LiveVideoPlayerHandle | null>(null)
     const target = shallowRef<LiveVideoPlayerHandle | null>(null)

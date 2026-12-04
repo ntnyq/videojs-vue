@@ -39,8 +39,6 @@ describe('published package', () => {
   afterEach(cleanup)
 
   it('exposes selection actions from the built player and composables', async () => {
-    expect.hasAssertions()
-
     const player = shallowRef<VideoPlayerHandle | null>(null)
     let actions: ReturnType<typeof useVideoPlayerActions> | undefined
     const { container } = mount(
@@ -75,8 +73,6 @@ describe('published package', () => {
   })
 
   it('keeps video skin and exposed handle types', () => {
-    expect.assertions(0)
-
     h(CompatVideoPlayer, { skin: 'compat' })
     // @ts-expect-error A fixed compat player cannot select the default skin.
     h(CompatVideoPlayer, { skin: 'default' })
@@ -122,8 +118,6 @@ describe('published package', () => {
   })
 
   it('keeps audio skin and exposed handle types', () => {
-    expect.assertions(0)
-
     h(AudioPlayer, { skin: 'neutral' })
     // @ts-expect-error The aggregate player only accepts default and neutral.
     h(AudioPlayer, { skin: 'compat' })
@@ -149,8 +143,6 @@ describe('published package', () => {
   })
 
   it('keeps live video skin and exposed handle types', () => {
-    expect.assertions(0)
-
     h(LiveVideoPlayer, { skin: 'neutral' })
     // @ts-expect-error The aggregate player only accepts default and neutral.
     h(LiveVideoPlayer, { skin: 'compat' })
@@ -211,8 +203,6 @@ describe('published package', () => {
     },
   ])('$name cross-entry context', ({ Root, Media, state, actions }) => {
     it('shares injected state and commands with media binding and cleans up', async () => {
-      expect.hasAssertions()
-
       const player = shallowRef<
         VideoPlayerHandle | AudioPlayerHandle | LiveVideoPlayerHandle | null
       >(null)
@@ -292,8 +282,6 @@ describe('published package', () => {
     },
   ])('$name published component', ({ Player, tag }) => {
     it('forwards events, props, slots and handles through KeepAlive and disposal', async () => {
-      expect.hasAssertions()
-
       const player = shallowRef<
         VideoPlayerHandle | AudioPlayerHandle | LiveVideoPlayerHandle | null
       >(null)

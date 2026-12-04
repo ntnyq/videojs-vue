@@ -8,8 +8,6 @@ describe('video player component', () => {
   afterEach(cleanup)
 
   it('keeps real upstream state types', () => {
-    expect.assertions(0)
-
     expectTypeOf<
       InstanceType<typeof VideoPlayer>
     >().toExtend<VideoPlayerHandle>()
@@ -18,8 +16,6 @@ describe('video player component', () => {
   })
 
   it('registers elements, attaches native media, forwards original events and exposes actions', async () => {
-    expect.hasAssertions()
-
     const player = shallowRef<VideoPlayerHandle | null>(null)
     const ready = vi.fn()
     const played = vi.fn()
@@ -62,8 +58,6 @@ describe('video player component', () => {
   })
 
   it('updates props and confirms settings without a feedback loop', async () => {
-    expect.hasAssertions()
-
     const src = shallowRef('/first.mp4')
     const volume = shallowRef(0.5)
     const muted = shallowRef(false)
@@ -112,8 +106,6 @@ describe('video player component', () => {
   })
 
   it('preserves skin sizing with styles and maps supported poster slots', async () => {
-    expect.hasAssertions()
-
     const { container } = mount(
       defineComponent(
         () => () =>

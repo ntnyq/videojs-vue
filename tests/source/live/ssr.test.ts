@@ -9,8 +9,6 @@ describe('live server rendering', () => {
   it.each(['default', 'neutral'] as const)(
     'renders the %s HLS live preset without browser globals',
     async skin => {
-      expect.hasAssertions()
-
       const html = await renderToString(
         createSSRApp(() =>
           h(LiveVideoPlayer, {

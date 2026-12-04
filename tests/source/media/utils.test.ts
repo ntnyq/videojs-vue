@@ -30,8 +30,6 @@ describe('video frame capture', () => {
   afterEach(() => vi.restoreAllMocks())
 
   it('captures intrinsic pixels and returns bytes without changing playback or owning a URL', async () => {
-    expect.hasAssertions()
-
     const video = createVideo()
     const { drawImage, toBlob, blob } = mockCanvas()
     const pause = vi.spyOn(video, 'pause')
@@ -56,8 +54,6 @@ describe('video frame capture', () => {
   })
 
   it('forwards encoding options while preserving a browser fallback MIME type', async () => {
-    expect.hasAssertions()
-
     const { toBlob } = mockCanvas()
     const frame = await captureVideoFrame(createVideo(), {
       type: 'image/webp',
@@ -69,8 +65,6 @@ describe('video frame capture', () => {
   })
 
   it('rejects absent media, audio, and adapters without reading private adapter internals', async () => {
-    expect.hasAssertions()
-
     const adapter = document.createElement('hlsjs-video')
     const target = vi.fn(() => createVideo())
     Object.defineProperty(adapter, 'target', { get: target })
@@ -104,8 +98,6 @@ describe('video frame capture', () => {
     ['videoWidth', 0],
     ['videoHeight', 0],
   ])('rejects a missing frame when %s is %s', async (property, value) => {
-    expect.hasAssertions()
-
     const video = createVideo()
     Object.defineProperty(video, property, { value })
 
@@ -115,7 +107,6 @@ describe('video frame capture', () => {
   it.each([-1, 1.1, Number.NaN, Infinity])(
     'rejects invalid quality %s',
     async quality => {
-      expect.hasAssertions()
       await expect(
         captureVideoFrame(createVideo(), { quality }),
       ).rejects.toThrow(RangeError)
@@ -123,8 +114,6 @@ describe('video frame capture', () => {
   )
 
   it('reports unavailable canvas contexts and null encodings', async () => {
-    expect.hasAssertions()
-
     const { getContext } = mockCanvas(null)
 
     await expect(captureVideoFrame(createVideo())).rejects.toThrow(
@@ -139,8 +128,6 @@ describe('video frame capture', () => {
   })
 
   it('preserves browser drawing and cross-origin encoding errors', async () => {
-    expect.hasAssertions()
-
     const { drawImage, toBlob } = mockCanvas()
     const securityError = new DOMException('Canvas is tainted', 'SecurityError')
     toBlob.mockImplementation(() => {
@@ -197,8 +184,6 @@ describe('media downloads', () => {
   })
 
   it('links file URLs directly without buffering and does not revoke caller URLs', () => {
-    expect.hasAssertions()
-
     downloadMedia('/lesson.mp4', 'lesson.mp4')
     downloadMedia('blob:https://example.com/caller', 'caller.webm')
 
@@ -217,8 +202,6 @@ describe('media downloads', () => {
   })
 
   it('keeps Blob URLs alive during browser handoff then releases them', () => {
-    expect.hasAssertions()
-
     const blob = new Blob(['video'], { type: 'video/mp4' })
     downloadMedia(blob, 'video.mp4')
 
@@ -235,8 +218,6 @@ describe('media downloads', () => {
   })
 
   it('cleans up the anchor and owned URL if the browser click throws', () => {
-    expect.hasAssertions()
-
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
       throw new Error('Blocked')
     })
@@ -254,8 +235,6 @@ describe('media downloads', () => {
   })
 
   it('rejects empty inputs and unsupported URL protocols before triggering a download', () => {
-    expect.hasAssertions()
-
     for (const source of [
       '',
       '  ',

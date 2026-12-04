@@ -10,8 +10,6 @@ describe('hls media adapter', () => {
   afterEach(cleanup)
 
   it('passes structured HLS sources as properties and replaces media adapters', async () => {
-    expect.hasAssertions()
-
     const useHls = shallowRef(true)
     const source = shallowRef({
       src: '/stream.m3u8',
@@ -52,8 +50,6 @@ describe('hls media adapter', () => {
   })
 
   it('keeps bound adapter settings in upstream state after metadata arrives', async () => {
-    expect.hasAssertions()
-
     const player = shallowRef<VideoPlayerHandle | null>(null)
     const { container } = mount(
       defineComponent(

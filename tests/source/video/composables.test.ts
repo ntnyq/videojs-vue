@@ -12,8 +12,6 @@ describe('player composables', () => {
   afterEach(cleanup)
 
   it('isolates players and only notifies consumers when the selected field changes', async () => {
-    expect.hasAssertions()
-
     const first = shallowRef<VideoPlayerHandle | null>(null)
     const second = shallowRef<VideoPlayerHandle | null>(null)
     const changed = vi.fn()
@@ -46,8 +44,6 @@ describe('player composables', () => {
   })
 
   it('tracks external ref replacement and releases old store subscriptions', async () => {
-    expect.hasAssertions()
-
     const first = shallowRef<VideoPlayerHandle | null>(null)
     const second = shallowRef<VideoPlayerHandle | null>(null)
     const selected = shallowRef<VideoPlayerHandle | null>(null)
@@ -103,8 +99,6 @@ describe('player composables', () => {
   })
 
   it('preserves command rejection causes and never replays an unready request', async () => {
-    expect.hasAssertions()
-
     const target = shallowRef<VideoPlayerHandle | null>(null)
     let actions: ReturnType<typeof useVideoPlayerActions> | undefined
     mount(

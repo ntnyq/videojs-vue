@@ -29,8 +29,6 @@ describe('event log reading position', () => {
   afterEach(cleanup)
 
   it('keeps old entries still while new events arrive, then resumes at the latest', async () => {
-    expect.hasAssertions()
-
     const reading = setupLog()
     reading.log.record('event', 'play')
     await nextTick()
@@ -59,8 +57,6 @@ describe('event log reading position', () => {
   })
 
   it('retains reading position across collapse and recovers after clearing a full log', async () => {
-    expect.hasAssertions()
-
     const reading = setupLog()
     reading.log.record('event', 'play')
     await nextTick()
@@ -91,8 +87,6 @@ describe('event log reading position', () => {
   })
 
   it('honors the auto-scroll checkbox and counts only matching new entries', async () => {
-    expect.hasAssertions()
-
     const reading = setupLog()
     reading.isAutoScroll.value = false
     reading.viewport.scrollTop = 0

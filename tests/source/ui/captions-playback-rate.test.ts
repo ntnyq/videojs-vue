@@ -28,8 +28,6 @@ describe('captions and playback rate controls', () => {
   afterEach(cleanup)
 
   it('selects subtitle languages and Off, follows external selection and hides without tracks', async () => {
-    expect.hasAssertions()
-
     const player = shallowRef<VideoPlayerHandle | null>(null)
     const onChange = vi.fn()
     const { container } = mount(
@@ -144,8 +142,6 @@ describe('captions and playback rate controls', () => {
   })
 
   it('cycles playback rates and selects generated menu items with store-owned state', async () => {
-    expect.hasAssertions()
-
     const player = shallowRef<VideoPlayerHandle | null>(null)
     const onChange = vi.fn()
     const { container } = mount(
@@ -247,8 +243,6 @@ describe('captions and playback rate controls', () => {
   })
 
   it('synchronizes optional props and restores constructor defaults when removed', async () => {
-    expect.hasAssertions()
-
     const captionsProps = shallowRef<
       InstanceType<typeof CaptionsRadioGroup>['$props']
     >({

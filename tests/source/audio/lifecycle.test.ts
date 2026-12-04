@@ -8,8 +8,6 @@ describe('player lifecycle', () => {
   afterEach(cleanup)
 
   it('pauses and releases state while cached, then reconnects without autoplay', async () => {
-    expect.hasAssertions()
-
     const isVisible = shallowRef(true)
     const player = shallowRef<AudioPlayerHandle | null>(null)
     const ready = vi.fn()
@@ -43,8 +41,6 @@ describe('player lifecycle', () => {
   })
 
   it('removes cached listeners and clears retained handles on unmount', async () => {
-    expect.hasAssertions()
-
     const isVisible = shallowRef(true)
     const player = shallowRef<AudioPlayerHandle | null>(null)
     const played = vi.fn()

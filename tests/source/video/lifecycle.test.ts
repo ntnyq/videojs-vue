@@ -17,8 +17,6 @@ describe('player lifecycle', () => {
   afterEach(cleanup)
 
   it('retains independently cached HLS media until the cache owner unmounts', async () => {
-    expect.hasAssertions()
-
     const visible = shallowRef(true)
     const player = shallowRef<VideoPlayerHandle | null>(null)
     const Cached = defineComponent(() => () => h(HlsVideo))
@@ -67,8 +65,6 @@ describe('player lifecycle', () => {
   })
 
   it('pauses and releases state while cached, then reconnects without autoplay', async () => {
-    expect.hasAssertions()
-
     const isVisible = shallowRef(true)
     const player = shallowRef<VideoPlayerHandle | null>(null)
     const ready = vi.fn()
@@ -116,8 +112,6 @@ describe('player lifecycle', () => {
   })
 
   it('preserves an HLS adapter in KeepAlive and destroys it on actual unmount', async () => {
-    expect.hasAssertions()
-
     const content = shallowRef<Component>(VideoPlayer)
     const played = vi.fn()
     const { container, unmount } = mount(
@@ -165,8 +159,6 @@ describe('player lifecycle', () => {
   })
 
   it('destroys a cached HLS adapter when its KeepAlive owner unmounts', async () => {
-    expect.hasAssertions()
-
     const content = shallowRef<Component>(VideoPlayer)
     const { container, unmount } = mount(
       defineComponent(
@@ -193,8 +185,6 @@ describe('player lifecycle', () => {
   })
 
   it('destroys an HLS adapter when its cached component is evicted', async () => {
-    expect.hasAssertions()
-
     const content = shallowRef<Component>(VideoPlayer)
     const { container } = mount(
       defineComponent(

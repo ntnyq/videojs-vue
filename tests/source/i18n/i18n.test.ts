@@ -19,8 +19,6 @@ describe('internationalization', () => {
   afterEach(cleanup)
 
   it('switches multiple players and custom controls without recreating media', async () => {
-    expect.hasAssertions()
-
     const lang = shallowRef('zh-CN')
     const ready = vi.fn()
     const { container } = mount(
@@ -74,8 +72,6 @@ describe('internationalization', () => {
   })
 
   it('inherits ancestor language, isolates nested providers, and clears overrides', async () => {
-    expect.hasAssertions()
-
     const ambient = shallowRef('zh-CN')
     const nested = shallowRef<string | undefined>('en')
     const { container } = mount(
@@ -126,8 +122,6 @@ describe('internationalization', () => {
   })
 
   it('uses the shared registry for late overrides and regional fallback', async () => {
-    expect.hasAssertions()
-
     const locale = 'en-XV'
     const translations = {
       buttons: { play: 'Start movie' },
@@ -175,8 +169,6 @@ describe('internationalization', () => {
   })
 
   it('updates text tokens and fallbacks while forwarding attrs and events', async () => {
-    expect.hasAssertions()
-
     const token = shallowRef('buttons.play')
     const fallback = shallowRef('Play')
     const clicked = vi.fn()
@@ -235,8 +227,6 @@ describe('internationalization', () => {
   })
 
   it('derives direction and supports an explicit direction override', async () => {
-    expect.hasAssertions()
-
     const lang = shallowRef('ar')
     const dir = shallowRef<'ltr' | undefined>()
     const { container } = mount(
@@ -266,8 +256,6 @@ describe('internationalization', () => {
   })
 
   it('hydrates translated elements that upgraded before Vue mounted', async () => {
-    expect.hasAssertions()
-
     const lang = shallowRef('zh-CN')
     const Example = defineComponent(
       () => () =>

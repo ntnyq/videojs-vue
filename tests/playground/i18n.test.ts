@@ -50,8 +50,6 @@ describe('playground language preferences', () => {
   ])(
     'restores %s for the interface and document language',
     async (locale, label) => {
-      expect.hasAssertions()
-
       localStorage.setItem('videojs-vue:language', locale)
       const container = mountPreferences()
       await settle()
@@ -63,8 +61,6 @@ describe('playground language preferences', () => {
   )
 
   it('falls back for an unsupported stored locale and persists subsequent changes', async () => {
-    expect.hasAssertions()
-
     localStorage.setItem('videojs-vue:language', 'invalid-locale')
     const container = mountPreferences()
     await settle()

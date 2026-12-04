@@ -7,8 +7,6 @@ describe('playground code highlighting', () => {
   it.each(EXAMPLES)(
     'preserves the $id example with light and dark tokens',
     async ({ id }) => {
-      expect.hasAssertions()
-
       const code = createExampleCode(id, createConfig(id), 'composable')
       const container = document.createElement('div')
       container.innerHTML = await highlightExampleCode(code)
@@ -31,8 +29,6 @@ describe('playground code highlighting', () => {
   )
 
   it('renders HTML and script content as code without creating executable elements', async () => {
-    expect.hasAssertions()
-
     const code =
       '<template><img src="x" onerror="alert(1)"><p>&amp;</p></template>\n<script>alert(1)</script>'
     const container = document.createElement('div')

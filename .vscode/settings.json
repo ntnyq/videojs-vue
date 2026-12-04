@@ -5,6 +5,7 @@
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.codeActionsOnSave": {
+    "source.format.oxc": "explicit",
     "source.fixAll.oxc": "explicit"
   },
   "files.associations": {
@@ -48,6 +49,7 @@
     "vitepress",
     "vitest",
     "vueuse",
+    "webp",
     "whib"
   ],
   "cSpell.allowCompoundWords": true

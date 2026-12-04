@@ -23,8 +23,6 @@ import { renderToString } from 'vue/server-renderer'
 
 describe('published package', () => {
   it('serializes initial control configuration without serializing callbacks', async () => {
-    expect.hasAssertions()
-
     const html = await renderToString(
       createSSRApp(() =>
         h(
@@ -55,7 +53,6 @@ describe('published package', () => {
   it.each(Object.values(ui))(
     'renders the %s UI binding without browser globals',
     async Control => {
-      expect.hasAssertions()
       expect(globalThis).not.toHaveProperty('document')
 
       const html = await renderToString(
@@ -87,8 +84,6 @@ describe('published package', () => {
     [MediaMenu, 'media-menu'],
     [MediaMenuContent, 'media-menu-content'],
   ])('renders %s from dist without browser globals', async (Player, tag) => {
-    expect.hasAssertions()
-
     const html = await renderToString(
       createSSRApp(() => h(Player, { src: '/media.mp4' })),
     )

@@ -18,8 +18,6 @@ describe('legacy video player', () => {
   })
 
   it('exposes only the legacy skin with the existing player handle', () => {
-    expect.assertions(0)
-
     expectTypeOf<
       InstanceType<typeof VideoPlayer>['$props']['skin']
     >().toEqualTypeOf<'legacy' | undefined>()
@@ -32,8 +30,6 @@ describe('legacy video player', () => {
   })
 
   it('plays, mutes and changes speed through light-DOM controls and forwards settings', async () => {
-    expect.hasAssertions()
-
     const player = shallowRef<VideoPlayerHandle | null>(null)
     const played = vi.fn()
     const changed = vi.fn()
@@ -111,8 +107,6 @@ describe('legacy video player', () => {
   })
 
   it('observes player width, disconnects while cached and restores controls on activation', async () => {
-    expect.hasAssertions()
-
     const callbacks: ResizeObserverCallback[] = []
     const disconnect = vi.fn()
     const observe = vi.fn()
@@ -185,8 +179,6 @@ describe('legacy video player', () => {
   })
 
   it('supports the optional HLS media adapter', async () => {
-    expect.hasAssertions()
-
     const player = shallowRef<VideoPlayerHandle | null>(null)
     const { container } = mount(
       defineComponent(

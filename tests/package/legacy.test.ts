@@ -6,8 +6,6 @@ import { describe, expect, it } from 'vitest'
 
 describe('published legacy entry', () => {
   it('keeps opt-in polyfills after consumer tree shaking and restores missing APIs', async () => {
-    expect.hasAssertions()
-
     const bundle = await rolldown({
       input: 'legacy-polyfill-consumer',
       plugins: [
@@ -55,8 +53,6 @@ describe('published legacy entry', () => {
   })
 
   it('bundles upstream for Chrome 90 without modern skins, HLS or implicit global polyfills', async () => {
-    expect.hasAssertions()
-
     const bundle = await rolldown({
       input: 'videojs-vue/video/legacy',
       external: ['vue'],

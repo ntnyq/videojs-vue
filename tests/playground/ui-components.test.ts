@@ -44,8 +44,6 @@ const originalControls = new Set([
 
 describe('ui component recipes', () => {
   it('assigns every new public UI binding to exactly one working recipe', async () => {
-    expect.hasAssertions()
-
     const exports = await readFile(path.resolve('src/ui/index.ts'), 'utf8')
     const additions = [...exports.matchAll(/(?<=export \{ )\w+(?= \} from)/gu)]
       .map(match => match[0])
@@ -60,8 +58,6 @@ describe('ui component recipes', () => {
   it.each(UI_RECIPES)(
     'provides rendered parts and a compilable source for $id',
     async recipe => {
-      expect.hasAssertions()
-
       const filename = path.resolve(
         'playground/src/ui-components',
         recipe.filename,
@@ -96,7 +92,6 @@ describe('ui component recipes', () => {
   )
 
   it('filters by PascalCase name, kebab-case entry, and category without losing empty results', () => {
-    expect.hasAssertions()
     expect(
       findUiComponents('  SLIDER-preview  ').map(item => item.name),
     ).toStrictEqual(['SliderPreview'])
@@ -112,8 +107,6 @@ describe('ui component recipes', () => {
   })
 
   it('provides contiguous local thumbnail ranges matching the chapter fixture', async () => {
-    expect.hasAssertions()
-
     const chapters = await readFile(
       path.resolve('playground/public/ui-chapters.vtt'),
       'utf8',
@@ -144,7 +137,6 @@ describe('ui component recipes', () => {
   it.each(Object.entries(messages))(
     'provides navigation and recipe instructions in %s',
     (_locale, translation) => {
-      expect.hasAssertions()
       expect(
         translation.examples['ui-components'].title.length,
       ).toBeGreaterThan(0)

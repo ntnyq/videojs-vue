@@ -32,8 +32,6 @@ describe('media selection', () => {
   afterEach(cleanup)
 
   it('preserves initial menu state when elements upgrade before hydration and restores defaults', async () => {
-    expect.hasAssertions()
-
     const settings = shallowRef<InstanceType<typeof MediaMenu>['$props']>({
       defaultOpen: true,
       side: 'top',
@@ -93,8 +91,6 @@ describe('media selection', () => {
   })
 
   it('synchronizes optional menu and formatter props and restores upstream defaults', async () => {
-    expect.hasAssertions()
-
     const qualityProps = shallowRef<
       InstanceType<typeof QualityRadioGroup>['$props']
     >({
@@ -168,8 +164,6 @@ describe('media selection', () => {
   })
 
   it('selects quality, auto and audio tracks through generated accessible menu items', async () => {
-    expect.hasAssertions()
-
     const player = shallowRef<VideoPlayerHandle | null>(null)
     const onChange = vi.fn()
     const formatRendition = vi.fn(
@@ -271,8 +265,6 @@ describe('media selection', () => {
   })
 
   it('resolves selection actions against the current target and stops after unmount', async () => {
-    expect.hasAssertions()
-
     const first = shallowRef<VideoPlayerHandle | null>(null)
     const second = shallowRef<VideoPlayerHandle | null>(null)
     const target = shallowRef<VideoPlayerHandle | null>(null)
