@@ -32,6 +32,7 @@ export function useAudioPlayerState<Selected>(
   target?: AudioPlayerTarget,
 ): ComputedRef<Selected | undefined> {
   const player = useTarget(AUDIO_PLAYER_CONTEXT, 'AudioPlayerRoot', target)
+
   return useStoreSelection(() => player.value?.store, selector)
 }
 
@@ -58,6 +59,7 @@ export function useAudioPlayerActions(
   target?: AudioPlayerTarget,
 ): AudioPlayerActions {
   const player = useTarget(AUDIO_PLAYER_CONTEXT, 'AudioPlayerRoot', target)
+
   return createOnDemandPlayerActions(() => player.value?.store ?? null)
 }
 

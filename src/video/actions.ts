@@ -21,6 +21,7 @@ export function createVideoPlayerActions(
   getStore: () => VideoPlayerStore | null,
 ): VideoPlayerActions {
   const requireStore = () => requirePlayerStore(getStore)
+
   return {
     ...createOnDemandPlayerActions(getStore),
 

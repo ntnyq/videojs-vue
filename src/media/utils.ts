@@ -44,30 +44,39 @@ export async function captureVideoFrame(
   options: VideoFrameOptions = {},
 ): Promise<Blob> {
   const VideoElement = media?.ownerDocument.defaultView?.HTMLVideoElement
+
   if (!VideoElement || !(media instanceof VideoElement)) {
     throw new TypeError(
       '[videojs-vue] Frame capture requires a native video element.',
     )
   }
+
   // HAVE_CURRENT_DATA (2) is the first state with a frame at the current position.
   if (media.readyState < 2 || media.videoWidth <= 0 || media.videoHeight <= 0) {
     throw new Error('[videojs-vue] No video frame is available yet.')
   }
+
   const { quality, type = 'image/png' } = options
+
   if (
     quality !== undefined &&
     (!Number.isFinite(quality) || quality < 0 || quality > 1)
   ) {
     throw new RangeError('[videojs-vue] Image quality must be between 0 and 1.')
   }
+
   const canvas = media.ownerDocument.createElement('canvas')
+
   canvas.width = media.videoWidth
   canvas.height = media.videoHeight
   const context = canvas.getContext('2d')
+
   if (!context) {
     throw new Error('[videojs-vue] Canvas 2D rendering is unavailable.')
   }
+
   context.drawImage(media, 0, 0, canvas.width, canvas.height)
+
   return await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
       blob => {
@@ -114,34 +123,44 @@ export function downloadMedia(source: string | Blob, filename: string): void {
   if (typeof document === 'undefined') {
     throw new TypeError('[videojs-vue] Downloads require a browser document.')
   }
+
   if (!filename.trim()) {
     throw new TypeError('[videojs-vue] A download filename is required.')
   }
+
   const anchor = document.createElement('a')
   let objectUrl: string | undefined
+
   if (typeof source === 'string') {
     if (!source.trim()) {
       throw new TypeError('[videojs-vue] A download URL is required.')
     }
+
     const url = new URL(source, document.baseURI)
+
     if (!['http:', 'https:', 'blob:'].includes(url.protocol)) {
       throw new TypeError('[videojs-vue] Unsupported download URL protocol.')
     }
+
     anchor.href = url.href
   } else {
     objectUrl = URL.createObjectURL(source)
     anchor.href = objectUrl
   }
+
   anchor.download = filename
   anchor.target = '_blank'
   anchor.rel = 'noopener noreferrer'
+
   try {
     document.body.append(anchor)
     anchor.click()
   } finally {
     anchor.remove()
+
     if (objectUrl) {
       const url = objectUrl
+
       setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_URL_LIFETIME)
     }
   }

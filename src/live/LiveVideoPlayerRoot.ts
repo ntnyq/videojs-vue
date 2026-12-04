@@ -50,8 +50,10 @@ const component = defineComponent({
       onVolume: volume => emit('update:volume', volume),
       onMuted: muted => emit('update:muted', muted),
     })
+
     provide(LIVE_VIDEO_PLAYER_CONTEXT, handle)
     expose(handle)
+
     return () =>
       withDirectives(
         h(

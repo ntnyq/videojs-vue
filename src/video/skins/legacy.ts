@@ -14,6 +14,7 @@ export const LegacyVideoSkin = defineComponent({
     const element = shallowRef<HTMLElement | null>(null)
     const size = useLegacySize(element)
     const hasStarted = useVideoPlayerState(state => state.started)
+
     return () =>
       h(
         MediaContainer,

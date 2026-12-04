@@ -36,6 +36,7 @@ export function useLiveVideoPlayerState<Selected>(
     'LiveVideoPlayerRoot',
     target,
   )
+
   return useStoreSelection(() => player.value?.store, selector)
 }
 
@@ -66,6 +67,7 @@ export function useLiveVideoPlayerActions(
     'LiveVideoPlayerRoot',
     target,
   )
+
   return createLiveVideoPlayerActions(() => player.value?.store ?? null)
 }
 

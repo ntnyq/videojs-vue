@@ -20,9 +20,11 @@ export function withSlot(node: VNodeChild, slot: string): VNodeChild {
   if (Array.isArray(node)) {
     return node.map(child => withSlot(child, slot))
   }
+
   if (!isVNode(node)) {
     return node
   }
+
   if (node.type === Fragment && Array.isArray(node.children)) {
     // Rebuild the fragment so compiled block optimizations cannot skip rewritten children.
     return createVNode(
@@ -31,5 +33,6 @@ export function withSlot(node: VNodeChild, slot: string): VNodeChild {
       node.children.map(child => withSlot(child, slot)),
     )
   }
+
   return cloneVNode(node, { slot })
 }

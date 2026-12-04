@@ -25,5 +25,6 @@ export function useVideoPlayerActions(
   target?: VideoPlayerTarget,
 ): VideoPlayerActions {
   const player = useVideoPlayerTarget(target)
+
   return createVideoPlayerActions(() => player.value?.store ?? null)
 }

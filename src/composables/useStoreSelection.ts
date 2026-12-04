@@ -44,12 +44,15 @@ export function useStoreSelection<State, Selected>(
     getStore,
     (store, _previous, onCleanup) => {
       selection.value = store ? selector(store.state) : undefined
+
       if (!store) {
         return
       }
+
       onCleanup(
         store.subscribe(() => {
           const next = selector(store.state)
+
           if (!Object.is(selection.value, next)) {
             selection.value = next
           }
@@ -61,5 +64,6 @@ export function useStoreSelection<State, Selected>(
       flush: 'sync',
     },
   )
+
   return computed(() => selection.value)
 }

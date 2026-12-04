@@ -19,12 +19,15 @@ function getSlotText(value: unknown): string {
   if (typeof value === 'string' || typeof value === 'number') {
     return String(value)
   }
+
   if (Array.isArray(value)) {
     return value.map(child => getSlotText(child)).join('')
   }
+
   if (isVNode(value) && value.type !== Comment) {
     return getSlotText(value.children)
   }
+
   return ''
 }
 
@@ -43,6 +46,7 @@ export const MediaText = defineComponent({
   },
   setup(props, { attrs, slots }) {
     const element = shallowRef<MediaTextElement | null>(null)
+
     // Hydration can restore the fallback after an element has already translated.
     onMounted(() => {
       element.value?.requestUpdate()
@@ -50,6 +54,7 @@ export const MediaText = defineComponent({
 
     return () => {
       const fallback = getSlotText(slots['default']?.()).trim()
+
       return h(
         'media-text',
         {

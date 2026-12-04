@@ -74,11 +74,14 @@ export function useTarget<Handle>(
   if (target !== undefined) {
     return computed(() => toValue(target))
   }
+
   const handle = inject(key, null)
+
   if (!handle) {
     throw new Error(
       `[videojs-vue] Use this composable inside ${rootName} or pass a player ref.`,
     )
   }
+
   return computed(() => handle)
 }

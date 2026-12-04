@@ -32,9 +32,11 @@ export type OnDemandPlayerActions = Pick<
  */
 export function requirePlayerStore<Store>(getStore: () => Store | null): Store {
   const store = getStore()
+
   if (!store) {
     throw new Error('[videojs-vue] Player is not ready or is inactive.')
   }
+
   return store
 }
 
@@ -55,6 +57,7 @@ export function createPlaybackActions(
   getStore: () => PlaybackActions | null,
 ): PlaybackActions {
   const requireStore = () => requirePlayerStore(getStore)
+
   return {
     async play() {
       return await requireStore().play()

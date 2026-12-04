@@ -51,8 +51,10 @@ const component = defineComponent({
       onMuted: muted => emit('update:muted', muted),
       onPlaybackRate: rate => emit('update:playbackRate', rate),
     })
+
     provide(VIDEO_PLAYER_CONTEXT, handle)
     expose(handle)
+
     return () =>
       withDirectives(
         h(

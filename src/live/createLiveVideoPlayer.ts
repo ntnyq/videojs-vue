@@ -67,6 +67,7 @@ export function createLiveVideoPlayer<Skin extends VideoSkin>(
     skins,
     initialSkin,
   )
+
   return component as PlayerComponent<Skin>
 }
 
@@ -138,6 +139,7 @@ function createBaseLiveVideoPlayer<Skin extends VideoSkin>(
           (event: Event) => emitMedia(name, event),
         ]),
       )
+
       return () =>
         h(
           LiveVideoPlayerRoot,

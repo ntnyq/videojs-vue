@@ -40,11 +40,14 @@ export function useLegacySize(element: ShallowRef<HTMLElement | null>) {
 
   function start() {
     stop()
+
     if (!element.value || typeof ResizeObserver === 'undefined') {
       return
     }
+
     observer = new ResizeObserver(entries => {
       const [entry] = entries
+
       if (entry) {
         size.value =
           entry.contentRect.width < SMALL_PLAYER_WIDTH ? 'small' : 'large'

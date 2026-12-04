@@ -47,10 +47,13 @@ const retentions = new WeakMap<
  */
 function retain(element: DestroyableElement) {
   const retained = retentions.get(element)
+
   if (retained) {
     retained.owners++
+
     return
   }
+
   retentions.set(element, {
     owners: 1,
     hadKeepAlive: element.hasAttribute('keep-alive'),
@@ -65,13 +68,17 @@ function retain(element: DestroyableElement) {
  */
 function release(element: DestroyableElement) {
   const retained = retentions.get(element)
+
   if (!retained || --retained.owners > 0) {
     return
   }
+
   retentions.delete(element)
+
   if (!retained.hadKeepAlive) {
     element.removeAttribute('keep-alive')
   }
+
   if (!element.isConnected && !element.destroyed) {
     element.destroy()
   }
@@ -102,28 +109,35 @@ export const preservePlayerTree: ObjectDirective<HTMLElement> = {
       observer.disconnect()
       observer.observe(root, { childList: true, subtree: true })
       const current = new Set<DestroyableElement>()
+
       function visit(element: Element) {
         if (isDestroyable(element)) {
           current.add(element)
+
           if (!retained.has(element)) {
             retained.add(element)
             retain(element)
           }
         }
+
         for (const child of element.children) {
           visit(child)
         }
+
         if (element.shadowRoot) {
           observer.observe(element.shadowRoot, {
             childList: true,
             subtree: true,
           })
+
           for (const child of element.shadowRoot.children) {
             visit(child)
           }
         }
       }
+
       visit(root)
+
       for (const element of retained) {
         if (!current.has(element)) {
           retained.delete(element)
@@ -135,9 +149,11 @@ export const preservePlayerTree: ObjectDirective<HTMLElement> = {
     sync()
     disposals.set(root, () => {
       observer.disconnect()
+
       for (const element of retained) {
         release(element)
       }
+
       retained.clear()
     })
   },

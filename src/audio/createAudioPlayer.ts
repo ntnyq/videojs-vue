@@ -63,6 +63,7 @@ export function createAudioPlayer<Skin extends AudioSkin>(
     skins,
     initialSkin,
   )
+
   return component as PlayerComponent<Skin>
 }
 
@@ -138,6 +139,7 @@ function createBaseAudioPlayer<Skin extends AudioSkin>(
           (event: Event) => emitMedia(name, event),
         ]),
       )
+
       return () =>
         h(
           AudioPlayerRoot,

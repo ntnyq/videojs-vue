@@ -116,13 +116,16 @@ export function usePlayerRoot<
     if (isSettingsSyncPending) {
       return
     }
+
     isSettingsSyncPending = true
     nextTick(() => {
       isSettingsSyncPending = false
       const current = media.value
+
       if (!isActive || !current) {
         return
       }
+
       // Read after Vue finishes applying a batch of settings. A muted update can
       // Fire volumechange before the new volume prop has reached the media.
       const actual = {
@@ -130,15 +133,19 @@ export function usePlayerRoot<
         muted: current.muted,
         playbackRate: current.playbackRate,
       }
+
       if (actual.volume !== confirmedSettings?.volume) {
         callbacks.onVolume(actual.volume)
       }
+
       if (actual.muted !== confirmedSettings?.muted) {
         callbacks.onMuted(actual.muted)
       }
+
       if (actual.playbackRate !== confirmedSettings?.playbackRate) {
         callbacks.onPlaybackRate?.(actual.playbackRate)
       }
+
       confirmedSettings = actual
     })
   }
@@ -151,6 +158,7 @@ export function usePlayerRoot<
     },
     onMediaEvent(name, event) {
       callbacks.onMediaEvent(name, event)
+
       if (name === 'volumechange' || name === 'ratechange') {
         confirmSettings()
       }
@@ -160,23 +168,31 @@ export function usePlayerRoot<
   async function activate() {
     isActive = true
     const token = ++activation
+
     await nextTick()
     const current = element.value
+
     if (!current) {
       return
     }
+
     await current.updateComplete
+
     // A newer activation or deactivation can supersede this pending update.
     if (!isActive || token !== activation || element.value !== current) {
       return
     }
+
     const next = current.store
+
     if (store.value === next) {
       return
     }
+
     store.value = next
     callbacks.onReady()
   }
+
   function deactivate() {
     isActive = false
     activation++

@@ -84,6 +84,7 @@ export const LegacyControls = defineComponent({
       if (muted.value || volume.value === 0) {
         return volumeOffIcon
       }
+
       return (volume.value ?? 1) < LOW_VOLUME_THRESHOLD
         ? volumeLowIcon
         : volumeHighIcon
@@ -93,15 +94,18 @@ export const LegacyControls = defineComponent({
     const options = computed(() => {
       // Keep the native select in sync when an external action sets a custom rate.
       const values = [...new Set([...(rates.value ?? [1]), rate.value ?? 1])]
+
       // oxlint-disable-next-line unicorn/no-array-sort -- Chrome 90 has no toSorted; this array is newly allocated.
       return values.sort((a, b) => a - b)
     })
     const actions = useVideoPlayerActions()
+
     function changeRate(event: Event) {
       if (event.target instanceof HTMLSelectElement) {
         actions.setPlaybackRate(Number(event.target.value))
       }
     }
+
     return () => [
       h(Hotkey, { keys: 'Space', action: 'togglePaused' }),
       h(Hotkey, { keys: 'k', action: 'togglePaused' }),

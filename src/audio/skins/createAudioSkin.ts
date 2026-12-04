@@ -34,6 +34,7 @@ export function createAudioSkin(name: string, tag: string) {
           ),
           [slots['default']?.(), withSlot(slots['poster']?.(), 'poster')],
         )
+
         return withDirectives(node, [[preservePlayerTree]])
       }
     },

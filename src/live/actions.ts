@@ -18,6 +18,7 @@ export function createLiveVideoPlayerActions(
   getStore: () => LiveVideoPlayerStore | null,
 ): LiveVideoPlayerActions {
   const requireStore = () => requirePlayerStore(getStore)
+
   return {
     ...createPlaybackActions(getStore),
     async requestFullscreen() {

@@ -48,6 +48,7 @@ export function createElementComponent<
     props,
     setup(values, { attrs, slots }) {
       const defaults = new Map<string, unknown>()
+
       function syncProperties(
         element: HTMLElement,
         { value, oldValue }: DirectiveBinding<Record<string, unknown>>,
@@ -63,6 +64,7 @@ export function createElementComponent<
           }
         }
       }
+
       const properties: Directive<HTMLElement, Record<string, unknown>> = {
         created(element) {
           // Hydrated elements may already have applied their server attributes.
@@ -71,6 +73,7 @@ export function createElementComponent<
           )
             ? element.ownerDocument.createElement(tag)
             : element
+
           for (const key of Object.keys(props)) {
             defaults.set(key, Reflect.get(source, key))
           }
@@ -79,6 +82,7 @@ export function createElementComponent<
         updated: syncProperties,
         getSSRProps({ value }) {
           const attributes: Record<string, string | number> = {}
+
           for (const [key, next] of Object.entries(value)) {
             if (
               next === true ||
@@ -88,9 +92,11 @@ export function createElementComponent<
               attributes[toAttributeName(key)] = next === true ? '' : next
             }
           }
+
           return attributes
         },
       }
+
       return () =>
         withDirectives(h(tag, attrs, slots['default']?.()), [
           [properties, { ...values }],

@@ -42,6 +42,7 @@ export function createVideoSkin(name: string, tag: string) {
             withSlot(slots['thumbnail']?.(), 'thumbnail'),
           ],
         )
+
         return withDirectives(node, [[preservePlayerTree]])
       }
     },
