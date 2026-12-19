@@ -62,7 +62,11 @@ describe('published package', () => {
       )
 
       expect(html).toContain('data-test="ssr"')
-      expect(html).toContain('Content</media-')
+      expect(html).toContain(
+        Control === ui.VideoJsVersion
+          ? 'Content</videojs-version>'
+          : 'Content</media-',
+      )
     },
   )
 

@@ -75,3 +75,19 @@ initial sizes by at most 3 bytes. Each exceeded ceiling was recalculated with
 | `audioCore` / initial  |          10,872 |          17,509 |      18,400 |
 | `liveCore` / initial   |          13,968 |          19,804 |      20,800 |
 | `playButton` / initial |          14,553 |          19,069 |      20,100 |
+
+## Video.js 10.10.0 budget update
+
+The default and neutral live skins now import the context menu, loop and
+controls toggles, audio track selector and quality selector. These modules
+enter the initial bundle through the upstream skin registrations. The two
+live skins exceeded their initial and total gzip ceilings. Their new limits
+include 5% headroom rounded up to 100 bytes. Both async chunks measure 453
+gzip bytes and retain the 500-byte limit.
+
+| Scenario / phase        | Video.js 10.7.1 | Video.js 10.10.0 | New ceiling |
+| ----------------------- | --------------: | ---------------: | ----------: |
+| `liveDefault` / initial |          71,274 |           78,857 |      82,800 |
+| `liveDefault` / total   |          71,724 |           79,310 |      83,300 |
+| `liveNeutral` / initial |          71,291 |           78,976 |      83,000 |
+| `liveNeutral` / total   |          71,741 |           79,429 |      83,500 |

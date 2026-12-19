@@ -48,7 +48,7 @@ export const uiComponentMessages = {
       },
       menus: {
         title: 'Menu parts',
-        hint: 'Open the menu. Toggle the checkbox, select a real playback rate, test disabled items, and navigate with arrows / Escape. Original custom events appear in the event log.',
+        hint: 'Right-click the video to toggle looping or the on-screen controls. Open MediaMenu to try the checkbox, playback speeds and keyboard navigation.',
       },
       dialogs: {
         title: 'Dialogs',
@@ -112,7 +112,7 @@ export const uiComponentMessages = {
       },
       menus: {
         title: '菜单子部件',
-        hint: '打开菜单，切换复选框、调整实际播放速度、测试禁用项，并用方向键 / Escape 导航。原始自定义事件会显示在事件日志中。',
+        hint: '右键点击视频可切换循环播放和画面上的控件。打开 MediaMenu 可测试复选框、播放速度和键盘导航。',
       },
       dialogs: {
         title: '对话框',
@@ -176,7 +176,7 @@ export const uiComponentMessages = {
       },
       menus: {
         title: '選單子部件',
-        hint: '開啟選單，切換核取方塊、調整實際播放速度、測試停用項，並用方向鍵 / Escape 導覽。原始自訂事件會顯示於事件記錄。',
+        hint: '在影片上按右鍵可切換循環播放和畫面上的控制項。開啟 MediaMenu 可測試核取方塊、播放速度和鍵盤導覽。',
       },
       dialogs: {
         title: '對話框',
@@ -241,7 +241,7 @@ export const uiComponentMessages = {
       },
       menus: {
         title: 'メニュー部品',
-        hint: 'チェック、実際の再生速度、無効な項目、方向キーと Escape を試します。元のカスタムイベントはログに表示されます。',
+        hint: '動画を右クリックしてループ再生や画面上の操作ボタンを切り替えます。MediaMenu でチェックボックス、再生速度、キーボード操作を試せます。',
       },
       dialogs: {
         title: 'ダイアログ',
@@ -306,7 +306,7 @@ export const uiComponentMessages = {
       },
       menus: {
         title: '메뉴 구성 요소',
-        hint: '체크박스, 실제 재생 속도, 비활성 항목, 방향키와 Escape를 테스트하세요. 원본 사용자 정의 이벤트는 로그에 표시됩니다.',
+        hint: '동영상을 오른쪽 클릭해 반복 재생과 화면의 컨트롤을 전환하세요. MediaMenu에서 체크박스, 재생 속도, 키보드 탐색을 테스트하세요.',
       },
       dialogs: {
         title: '대화상자',

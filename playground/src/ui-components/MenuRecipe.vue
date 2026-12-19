@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { MediaContextMenu } from 'videojs-vue/ui/context-menu'
+import { MediaControls } from 'videojs-vue/ui/controls'
+import { MediaControlsContent } from 'videojs-vue/ui/controls-content'
+import { LoopButton } from 'videojs-vue/ui/loop-button'
 import { MediaMenu } from 'videojs-vue/ui/menu'
 import { MediaMenuCheckboxItem } from 'videojs-vue/ui/menu-checkbox-item'
 import { MediaMenuContent } from 'videojs-vue/ui/menu-content'
@@ -9,6 +13,10 @@ import { MediaMenuItemIndicator } from 'videojs-vue/ui/menu-item-indicator'
 import { MediaMenuRadioGroup } from 'videojs-vue/ui/menu-radio-group'
 import { MediaMenuRadioItem } from 'videojs-vue/ui/menu-radio-item'
 import { MediaMenuSeparator } from 'videojs-vue/ui/menu-separator'
+import { PlayButton } from 'videojs-vue/ui/play-button'
+import { ShowControlsButton } from 'videojs-vue/ui/show-controls-button'
+import { MediaText } from 'videojs-vue/ui/text'
+import { VideoJsVersion } from 'videojs-vue/ui/videojs-version'
 import { useVideoPlayerActions } from 'videojs-vue/video/composables'
 import type { VideoPlayerHandle } from 'videojs-vue/video/core'
 import { shallowRef, useAttrs, useId } from 'vue'
@@ -53,6 +61,36 @@ function updateRate(event: Event) {
     :title="title"
     @ready="player = $event"
   >
+    <template #overlay>
+      <MediaControls>
+        <MediaControlsContent class="ui-controls-content">
+          <PlayButton class="ui-button"
+            >{{ translate('player.play') }} /
+            {{ translate('player.pause') }}</PlayButton
+          >
+        </MediaControlsContent>
+      </MediaControls>
+    </template>
+    <MediaContextMenu class="ui-popup ui-menu">
+      <MediaMenuContent>
+        <LoopButton
+          role="menuitemcheckbox"
+          :disabled="disabled"
+        >
+          <MediaText token="menu.loop">Loop</MediaText>
+          <MediaMenuItemIndicator force-mount>✓</MediaMenuItemIndicator>
+        </LoopButton>
+        <ShowControlsButton
+          role="menuitemcheckbox"
+          :disabled="disabled"
+        >
+          <MediaText token="controls.show">Show controls</MediaText>
+          <MediaMenuItemIndicator force-mount>✓</MediaMenuItemIndicator>
+        </ShowControlsButton>
+        <MediaMenuSeparator class="my-2 block border-t border-white/20" />
+        <span class="ui-menu-heading">Video.js <VideoJsVersion /></span>
+      </MediaMenuContent>
+    </MediaContextMenu>
     <button
       type="button"
       class="ui-button"

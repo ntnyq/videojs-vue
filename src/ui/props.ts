@@ -124,7 +124,7 @@ export const popoverProps = {
   closeDelay: Number,
 }
 /**
- * Open-state and Escape-key handling shared by media dialogs.
+ * Open-state and Escape-key handling shared by media dialogs and context menus.
  */
 export const dialogProps = {
   /**

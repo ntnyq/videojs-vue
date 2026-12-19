@@ -92,9 +92,8 @@ describe('published API names and paths', () => {
   )(
     'shares the %s component between granular and aggregate entries',
     async entry => {
-      const granular: Record<string, unknown> = await import(
-        `videojs-vue/${entry}`
-      )
+      const specifier = `videojs-vue/${entry}`
+      const granular: Record<string, unknown> = await import(specifier)
 
       expect(Object.keys(granular)).toHaveLength(1)
 

@@ -50,7 +50,7 @@ describe('ui component recipes', () => {
       .filter(name => !originalControls.has(name))
     const names = UI_COMPONENTS.map(item => item.name)
 
-    expect(names).toHaveLength(45)
+    expect(names).toHaveLength(50)
     expect(new Set(names).size).toBe(names.length)
     expect(names.toSorted()).toStrictEqual(additions.toSorted())
   })
@@ -103,7 +103,7 @@ describe('ui component recipes', () => {
     )
     expect(findUiComponents('Tooltip', 'remote')).toStrictEqual([])
     expect(findUiComponents('does-not-exist')).toStrictEqual([])
-    expect(findUiComponents('')).toHaveLength(45)
+    expect(findUiComponents('')).toHaveLength(50)
   })
 
   it('provides contiguous local thumbnail ranges matching the chapter fixture', async () => {

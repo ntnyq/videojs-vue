@@ -44,6 +44,11 @@ export const UI_RECIPES = [
     id: 'menus',
     filename: 'MenuRecipe.vue',
     components: [
+      'MediaContextMenu',
+      'LoopButton',
+      'ShowControlsButton',
+      'MediaText',
+      'VideoJsVersion',
       'MediaMenuItem',
       'MediaMenuCheckboxItem',
       'MediaMenuRadioGroup',

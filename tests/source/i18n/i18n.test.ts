@@ -55,18 +55,22 @@ describe('internationalization', () => {
       buttons.push(...skin.shadowRoot!.querySelectorAll('media-play-button'))
     }
 
+    const playLabels = () =>
+      buttons.map(button =>
+        button.getAttribute('role') === 'menuitem'
+          ? button.querySelector('media-text[token="buttons.play"]')
+              ?.textContent
+          : button.getAttribute('aria-label'),
+      )
+
     expect(buttons.length).toBeGreaterThanOrEqual(3)
-    expect(
-      buttons.every(button => button.getAttribute('aria-label') === '播放'),
-    ).toBe(true)
+    expect(playLabels()).toStrictEqual(buttons.map(() => '播放'))
     expect(ready).toHaveBeenCalledTimes(2)
 
     lang.value = 'en'
     await settle()
 
-    expect(
-      buttons.every(button => button.getAttribute('aria-label') === 'Play'),
-    ).toBe(true)
+    expect(playLabels()).toStrictEqual(buttons.map(() => 'Play'))
     expect([...container.querySelectorAll('video')]).toStrictEqual(media)
     expect(ready).toHaveBeenCalledTimes(2)
   })

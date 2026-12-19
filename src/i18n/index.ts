@@ -1,5 +1,5 @@
 export { MediaI18n } from './MediaI18n'
-export { MediaText } from './MediaText'
+export { MediaText } from '../ui/text'
 export {
   registerI18n,
   getI18nTranslations,

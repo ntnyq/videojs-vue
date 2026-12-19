@@ -32,7 +32,7 @@ Read state with `useVideoPlayerState` and change playback with `useVideoPlayerAc
 
 ## Requirements and scope
 
-The package requires Vue 3.5+ and depends on `@videojs/html` within the `^10.7.1` range. HLS support requires the optional `@videojs/hlsjs-video` peer dependency, which uses the same range.
+The package requires Vue 3.5+ and depends on `@videojs/html` within the `^10.10.0` range. HLS support requires the optional `@videojs/hlsjs-video` peer dependency, which uses the same range. For example, install `@videojs/hlsjs-video@10.10.0` alongside `@videojs/html@10.10.0`.
 
 The current API covers on-demand native video and [audio](../api/audio.md), [HLS live video](../api/live.md), HLS on-demand video, default and neutral skins, custom controls, captions, internationalization, and server rendering. DVR timelines, live audio, YouTube/Mux adapters, persistence, and a plugin framework are outside the current API.
 

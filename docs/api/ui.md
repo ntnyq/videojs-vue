@@ -1,5 +1,5 @@
 ---
-description: All 73 upstream UI entries with Vue bindings, typed properties, and granular imports.
+description: All 78 upstream UI entries with Vue bindings, typed properties, and granular imports.
 ---
 
 # UI controls
@@ -172,7 +172,7 @@ All props are optional. Accepted action and target values follow the installed u
 
 ## Compound components
 
-Every official `@videojs/html@10.7.1` UI entry has a corresponding Vue binding. These components share the same default-slot, DOM-property, attribute, event, and default-restoration contract described above. Event payloads remain upstream `CustomEvent` objects; read `event.detail` and update controlled props explicitly.
+Every official `@videojs/html@10.10.0` UI entry has a corresponding Vue binding. These components share the same default-slot, DOM-property, attribute, event, and default-restoration contract described above. Event payloads remain upstream `CustomEvent` objects; read `event.detail` and update controlled props explicitly.
 
 | Components                                                                                             | Optional declared props                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -191,6 +191,10 @@ Every official `@videojs/html@10.7.1` UI entry has a corresponding Vue binding. 
 | `StatusIndicator`                                                                                      | `actions`, `closeDelay`, `deriveCustomStatus: StatusIndicatorElement['deriveCustomStatus']`                                               |
 | `SeekIndicatorValue`, `StatusIndicatorValue`, `VolumeIndicatorFill`, `VolumeIndicatorValue`            | None                                                                                                                                      |
 | `MediaGesture`                                                                                         | `type`, `action`, `value`, `pointer`, `region`, `disabled` (types follow `GestureElement`)                                                |
+| `MediaContextMenu`                                                                                     | `open`, `defaultOpen`, `disabled`, `closeOnEscape`, `closeOnOutsideClick`                                                                 |
+| `LoopButton`, `ShowControlsButton`                                                                     | `disabled`, `label`                                                                                                                       |
+| `MediaText`                                                                                            | `token`                                                                                                                                   |
+| `VideoJsVersion`                                                                                       | None                                                                                                                                      |
 | `MediaMenuItem`                                                                                        | `disabled`, `commandfor`                                                                                                                  |
 | `MediaMenuCheckboxItem`                                                                                | `checked`, `disabled`                                                                                                                     |
 | `MediaMenuRadioGroup`                                                                                  | `value`                                                                                                                                   |
@@ -209,6 +213,7 @@ Placement types follow upstream `PopoverElement`. Boolean props are optional; om
 - Place `Tooltip` after its trigger or set `trigger` to the trigger's ID. `TooltipGroup` shares hover timing. An empty tooltip generates its label and shortcut from an official button; its granular entry registers those generated parts. Author `TooltipLabel` and `TooltipShortcut` to style them explicitly.
 - Put `SliderPreview` inside a slider and `SliderValue type="pointer"` inside the preview. `SliderThumbnail` follows slider pointer time; `Thumbnail` displays a supplied `time`. Provide thumbnail metadata through a thumbnails text track or the `thumbnails` array. Style preview visibility with `data-pointing` and `data-dragging`.
 - `TimeSliderChapters` uses a child `<template>` for each generated chapter segment. `TimeSliderChapterTitle` belongs inside a time slider and displays the chapter at its current pointer or keyboard position. Supply a chapters text track. In Vue, populate the native template with trusted static markup via `<template v-html="chapterMarkup" />`; the template must contain exactly one HTML root element. Ordinary Vue children of a template are not its inert `content`.
+- Place `MediaContextMenu` inside `MediaContainer` and wrap its items in `MediaMenuContent`. Use `role="menuitemcheckbox"` on `LoopButton` and `ShowControlsButton` to expose their checked state. `MediaText` shares the [i18n binding](../guide/internationalization.md) and uses plain slot text as its fallback. `VideoJsVersion` displays the installed Video.js version on connection.
 - Render `TimeSliderMarkers` inside `TimeSlider` to draw markers for text-track cues. Select tracks with `kind`, `label`, and `language`, or pass a `filter` object, predicate, or track definition to override those props. The default slot can supply a native template with one HTML root for each marker.
 - Compose `SeekIndicatorValue` inside `SeekIndicator`, `StatusIndicatorValue` inside `StatusIndicator`, and `VolumeIndicatorFill` / `VolumeIndicatorValue` inside `VolumeIndicator`. These read upstream action feedback; they do not add gestures or hotkeys themselves. `BufferingIndicator` uses `data-visible` for delayed buffering feedback.
 - Use `MediaMenuGroup` with `MediaMenuGroupLabel` for automatically linked accessible group names. Radio items belong inside `MediaMenuRadioGroup`, nested within `MediaMenuContent`. Selection fires `@value-change`; checkbox items fire `@checked-change` and leave the menu open. `MediaMenuItemIndicator` takes explicit `checked` state.
@@ -239,7 +244,7 @@ Import every part rendered in these snippets, then add CSS for their layout and 
 
 ### Playground component catalog
 
-Choose **UI components** in the Playground navigation to explore all 45 additions. Select a component, filter by category, search its name or entry, or use Previous / Next to step through the list. Related parts share nine interactive recipes with controls, reset, exact source, and original custom events in the event log.
+Choose **UI components** in the Playground navigation to explore all 50 additions. Select a component, filter by category, search its name or entry, or use Previous / Next to step through the list. Related parts share nine interactive recipes with controls, reset, exact source, and original custom events in the event log.
 
 The recipes include local chapter and diagnostic thumbnail fixtures, keyboard and gesture feedback, native media error/recovery, and real remote playback availability. Expand the source view for the recipe and its shared player, styles, types, and fixtures. Thumbnail images are labeled test illustrations rather than frames of the demo video; casting requires compatible devices and a provider.
 
@@ -267,6 +272,7 @@ Each entry registers only its own control and upstream dependencies. Use these p
 | `CaptionsRadioGroup`     | `videojs-vue/ui/captions-radio-group`      |
 | `CastButton`             | `videojs-vue/ui/cast-button`               |
 | `MediaContainer`         | `videojs-vue/ui/container`                 |
+| `MediaContextMenu`       | `videojs-vue/ui/context-menu`              |
 | `MediaControls`          | `videojs-vue/ui/controls`                  |
 | `MediaControlsBackdrop`  | `videojs-vue/ui/controls-backdrop`         |
 | `MediaControlsContent`   | `videojs-vue/ui/controls-content`          |
@@ -282,6 +288,7 @@ Each entry registers only its own control and upstream dependencies. Use these p
 | `MediaGesture`           | `videojs-vue/ui/gesture`                   |
 | `Hotkey`                 | `videojs-vue/ui/hotkey`                    |
 | `LiveButton`             | `videojs-vue/ui/live-button`               |
+| `LoopButton`             | `videojs-vue/ui/loop-button`               |
 | `MediaMenu`              | `videojs-vue/ui/menu`                      |
 | `MediaMenuCheckboxItem`  | `videojs-vue/ui/menu-checkbox-item`        |
 | `MediaMenuContent`       | `videojs-vue/ui/menu-content`              |
@@ -303,6 +310,7 @@ Each entry registers only its own control and upstream dependencies. Use these p
 | `SeekButton`             | `videojs-vue/ui/seek-button`               |
 | `SeekIndicator`          | `videojs-vue/ui/seek-indicator`            |
 | `SeekIndicatorValue`     | `videojs-vue/ui/seek-indicator-value`      |
+| `ShowControlsButton`     | `videojs-vue/ui/show-controls-button`      |
 | `MediaSlider`            | `videojs-vue/ui/slider`                    |
 | `SliderBuffer`           | `videojs-vue/ui/slider-buffer`             |
 | `SliderFill`             | `videojs-vue/ui/slider-fill`               |
@@ -314,6 +322,7 @@ Each entry registers only its own control and upstream dependencies. Use these p
 | `StatusAnnouncer`        | `videojs-vue/ui/status-announcer`          |
 | `StatusIndicator`        | `videojs-vue/ui/status-indicator`          |
 | `StatusIndicatorValue`   | `videojs-vue/ui/status-indicator-value`    |
+| `MediaText`              | `videojs-vue/ui/text`                      |
 | `Thumbnail`              | `videojs-vue/ui/thumbnail`                 |
 | `Time`                   | `videojs-vue/ui/time`                      |
 | `TimeGroup`              | `videojs-vue/ui/time-group`                |
@@ -327,6 +336,7 @@ Each entry registers only its own control and upstream dependencies. Use these p
 | `TooltipGroup`           | `videojs-vue/ui/tooltip-group`             |
 | `TooltipLabel`           | `videojs-vue/ui/tooltip-label`             |
 | `TooltipShortcut`        | `videojs-vue/ui/tooltip-shortcut`          |
+| `VideoJsVersion`         | `videojs-vue/ui/videojs-version`           |
 | `VolumeIndicator`        | `videojs-vue/ui/volume-indicator`          |
 | `VolumeIndicatorFill`    | `videojs-vue/ui/volume-indicator-fill`     |
 | `VolumeIndicatorValue`   | `videojs-vue/ui/volume-indicator-value`    |

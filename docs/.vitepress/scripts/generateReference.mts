@@ -31,7 +31,10 @@ const options = {
   basePath: sourceRoot,
   sortEntryPoints: false,
   tsconfig: `${docsRoot}tsconfig.reference.json`,
-  plugin: ['typedoc-plugin-markdown', 'typedoc-vitepress-theme'],
+  plugin: [
+    import.meta.resolve('typedoc-plugin-markdown'),
+    import.meta.resolve('typedoc-vitepress-theme'),
+  ],
   out: `${docsRoot}reference/api`,
   docsRoot,
   readme: 'none',

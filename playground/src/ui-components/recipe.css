@@ -89,7 +89,14 @@
   padding: 0.5rem;
   color: #a1a1aa;
 }
-.ui-menu :is(media-menu-item, media-menu-checkbox-item, media-menu-radio-item) {
+.ui-menu
+  :is(
+    media-menu-item,
+    media-menu-checkbox-item,
+    media-menu-radio-item,
+    media-loop-button,
+    media-show-controls-button
+  ) {
   display: flex;
   min-height: 40px;
   align-items: center;
@@ -97,6 +104,9 @@
   padding: 0.5rem;
   cursor: pointer;
   border-radius: 0.25rem;
+}
+.ui-menu [aria-checked="false"] > media-menu-item-indicator {
+  visibility: hidden;
 }
 .ui-menu [aria-disabled="true"] {
   opacity: 0.4;

@@ -47,6 +47,7 @@ export const registrationEntries: Record<string, string[]> = {
     'media-playback-rate-radio-group',
     'media-menu-radio-item',
   ],
+  'ui/videojs-version': ['videojs-version'],
   'ui/tooltip': [
     'media-tooltip',
     'media-tooltip-label',
@@ -55,6 +56,7 @@ export const registrationEntries: Record<string, string[]> = {
   ...Object.fromEntries(
     [
       'container',
+      'context-menu',
       'menu',
       'menu-content',
       'controls',
@@ -62,6 +64,7 @@ export const registrationEntries: Record<string, string[]> = {
       'controls-group',
       'play-button',
       'live-button',
+      'loop-button',
       'mute-button',
       'fullscreen-button',
       'pip-button',
@@ -100,8 +103,10 @@ export const registrationEntries: Record<string, string[]> = {
       'buffering-indicator',
       'seek-indicator',
       'seek-indicator-value',
+      'show-controls-button',
       'status-indicator',
       'status-indicator-value',
+      'text',
       'volume-indicator',
       'volume-indicator-fill',
       'volume-indicator-value',

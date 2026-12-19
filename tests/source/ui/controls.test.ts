@@ -1,18 +1,96 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import upstreamPackage from '@videojs/html/package.json' with { type: 'json' }
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, defineComponent, h, shallowRef } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { VideoPlayerRoot, Video, useVideoPlayerState } from '../../../src'
 import {
   Hotkey,
+  LoopButton,
   MediaContainer,
+  MediaContextMenu,
+  MediaMenuContent,
+  MediaText,
   PlayButton,
   SeekButton,
+  ShowControlsButton,
   TimeSlider,
+  VideoJsVersion,
 } from '../../../src/ui'
 import { mount, settle, cleanup, disposals } from '../../helpers'
 
+const menuItems = () => [
+  h(
+    LoopButton,
+    { role: 'menuitemcheckbox' },
+    {
+      default: () =>
+        h(MediaText, { token: 'menu.loop' }, { default: () => 'Loop' }),
+    },
+  ),
+  h(
+    ShowControlsButton,
+    { role: 'menuitemcheckbox' },
+    { default: () => 'Show controls' },
+  ),
+  h(VideoJsVersion),
+]
+
 describe('player controls', () => {
   afterEach(cleanup)
+
+  it('opens the context menu and toggles looping and controls on the current player', async () => {
+    const disabled = shallowRef(true)
+    const onOpen = vi.fn()
+    const menu = () =>
+      h(
+        MediaContextMenu,
+        { disabled: disabled.value, 'onOpen-change': onOpen },
+        {
+          default: () => h(MediaMenuContent, null, { default: menuItems }),
+        },
+      )
+    const { container } = mount(() =>
+      h(VideoPlayerRoot, null, {
+        default: () =>
+          h(MediaContainer, null, { default: () => [h(Video), menu()] }),
+      }),
+    )
+    await settle()
+    const video = container.querySelector('video')!
+    const openMenu = () =>
+      video.dispatchEvent(
+        new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
+      )
+
+    expect(openMenu()).toBe(true)
+    expect(onOpen).not.toHaveBeenCalled()
+    disabled.value = false
+    await settle()
+    expect(openMenu()).toBe(false)
+    await settle()
+    expect(onOpen).toHaveBeenCalledWith(
+      expect.objectContaining({
+        detail: expect.objectContaining({ open: true }),
+      }),
+    )
+    expect(container.querySelector('videojs-version')?.textContent).toBe(
+      upstreamPackage.version,
+    )
+    const loop = container.querySelector('media-loop-button')!
+    const controls = container.querySelector('media-show-controls-button')!
+    expect(loop.textContent).toBe('Loop')
+    expect(video.loop).toBe(false)
+    loop.click()
+    await settle()
+    expect(video.loop).toBe(true)
+    expect(controls.getAttribute('aria-checked')).toBe('mixed')
+    controls.click()
+    await settle()
+    expect(controls.getAttribute('aria-checked')).toBe('true')
+    controls.click()
+    await settle()
+    expect(controls.getAttribute('aria-checked')).toBe('false')
+  })
 
   it('supports injected selectors and upstream keyboard-ready controls', async () => {
     const Child = defineComponent({
