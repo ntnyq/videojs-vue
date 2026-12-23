@@ -396,8 +396,7 @@ function formatPayload(payload: string) {
             shown: lab.log.filtered.length,
             total: lab.log.entries.length,
           })
-        }}</span
-        ><span>{{ translate('logs.limit') }}</span>
+        }}</span><span>{{ translate('logs.limit') }}</span>
       </div>
     </div>
   </section>

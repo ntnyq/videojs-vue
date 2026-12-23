@@ -50,8 +50,7 @@ const fields = computed(() =>
           <Badge
             v-if="field.value === 'true' || field.value === 'false'"
             variant="secondary"
-            >{{ field.value }}</Badge
-          ><span v-else>{{ field.value }}</span>
+            >{{ field.value }}</Badge><span v-else>{{ field.value }}</span>
         </dd>
       </div>
     </dl>

@@ -11,7 +11,7 @@
 
 ## Build, Test, and Development Commands
 
-Use pnpm as pinned in `package.json` and Node LTS (`.node-version`). Run commands from the repository root; apply the agent command wrapper below.
+Use pnpm as pinned in `package.json` and Node LTS (`.node-version`). Run commands from the repository root.
 
 - `pnpm install`: install workspace dependencies.
 - `pnpm build`: generate library modules and declarations with tsdown in unbundle mode.
@@ -39,10 +39,10 @@ Follow existing prefixes: `feat:`, `refactor:`, `docs:`, and `chore:`. Keep comm
 
 ## Agent Commands
 
-Follow `@/Users/ntnyq/.codex/RTK.md`. Prefix shell commands with `rtk`, except typechecking. Use the user-managed pnpm and preserve the existing PATH and active Node version:
+Use the user-managed pnpm and preserve the existing PATH and active Node version:
 
 ```sh
-rtk proxy env PATH="/Users/ntnyq/Library/pnpm/bin:$PATH" pnpm build
+PATH="/Users/ntnyq/Library/pnpm/bin:$PATH" pnpm build
 PATH="/Users/ntnyq/Library/pnpm/bin:$PATH" pnpm typecheck
 ```
 
