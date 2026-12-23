@@ -24,7 +24,7 @@ interface SnapshotStore<State> {
  * @template State - Snapshot type exposed by the store.
  * @template Selected - Value returned by the selector.
  * @param getStore - Reactive getter for the current store.
- * @param selector - Reads a value from the latest snapshot. Preserve its identity when the relevant fields are unchanged.
+ * @param selector - Reads the latest snapshot and any reactive dependencies. Preserve its identity when the relevant fields are unchanged.
  * @returns A readonly computed selection, or `undefined` while the store is unavailable.
  *
  * @example
@@ -38,12 +38,12 @@ export function useStoreSelection<State, Selected>(
   getStore: () => SnapshotStore<State> | null | undefined,
   selector: (state: State) => Selected,
 ): ComputedRef<Selected | undefined> {
-  const selection = shallowRef<Selected>()
+  const snapshot = shallowRef<State>()
 
   watch(
     getStore,
     (store, _previous, onCleanup) => {
-      selection.value = store ? selector(store.state) : undefined
+      snapshot.value = store?.state
 
       if (!store) {
         return
@@ -51,11 +51,7 @@ export function useStoreSelection<State, Selected>(
 
       onCleanup(
         store.subscribe(() => {
-          const next = selector(store.state)
-
-          if (!Object.is(selection.value, next)) {
-            selection.value = next
-          }
+          snapshot.value = store.state
         }),
       )
     },
@@ -65,5 +61,8 @@ export function useStoreSelection<State, Selected>(
     },
   )
 
-  return computed(() => selection.value)
+  return computed(() => {
+    const state = snapshot.value
+    return state === undefined ? undefined : selector(state)
+  })
 }
